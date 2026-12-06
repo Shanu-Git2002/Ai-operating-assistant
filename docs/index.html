@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Operating Assistant — a voice-first AI that runs your computer</title>
+<meta name="description" content="An open-source, voice-first personal AI that hears, sees, speaks and operates your computer. Voice lock, multi-agent system, phone remote. Free — runs on your machine.">
+<style>
+  :root{
+    --bg:#06080f; --panel:rgba(255,255,255,.045); --line:rgba(255,255,255,.1);
+    --text:#e8ecf4; --dim:#8b94a7; --accent:#5eead4; --accent2:#818cf8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.6;overflow-x:hidden}
+  .glow{position:fixed;width:60vw;height:60vw;border-radius:50%;filter:blur(120px);opacity:.14;pointer-events:none;z-index:0}
+  .glow.a{background:var(--accent);top:-20vw;right:-15vw}
+  .glow.b{background:var(--accent2);bottom:-25vw;left:-15vw}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+  header{padding:96px 0 64px;text-align:center}
+  .orb{width:88px;height:88px;margin:0 auto 28px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #aefcf0, var(--accent) 45%, #0b3b36 100%);
+    box-shadow:0 0 50px rgba(94,234,212,.55), 0 0 120px rgba(94,234,212,.25);
+    animation:breathe 4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  h1{font-size:clamp(2rem,5.5vw,3.4rem);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:1.15rem;max-width:620px;margin:18px auto 0}
+  .install{margin:44px auto 0;max-width:720px;text-align:left}
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tabs button{background:var(--panel);border:1px solid var(--line);color:var(--dim);
+    padding:7px 18px;border-radius:9px 9px 0 0;cursor:pointer;font-size:.9rem}
+  .tabs button.on{color:var(--text);border-color:var(--accent);background:rgba(94,234,212,.08)}
+  .cmd{display:flex;align-items:center;gap:12px;background:#0c1018;border:1px solid var(--line);
+    border-radius:12px;padding:16px 18px}
+  .cmd code{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:#b8f5e8;
+    overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .cmd button{background:var(--accent);color:#06281f;border:none;border-radius:8px;
+    padding:8px 16px;font-weight:600;cursor:pointer;flex-shrink:0}
+  .cmd button:active{transform:scale(.96)}
+  .note{color:var(--dim);font-size:.85rem;margin-top:10px}
+  .note a{color:var(--accent);text-decoration:none}
+  section{padding:56px 0}
+  h2{font-size:1.6rem;margin-bottom:28px;text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
+    backdrop-filter:blur(8px);transition:border-color .2s}
+  .card:hover{border-color:rgba(94,234,212,.4)}
+  .card .ico{font-size:1.6rem}
+  .card h3{font-size:1.05rem;margin:10px 0 6px}
+  .card p{color:var(--dim);font-size:.92rem}
+  .say{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .say span{background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:9px 18px;font-size:.92rem;color:#c9d2e2}
+  .say span::before{content:"“ ";color:var(--accent)}
+  .say span::after{content:" ”";color:var(--accent)}
+  .cta{text-align:center;padding:72px 0 40px}
+  .cta a.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    color:#071018;font-weight:700;padding:14px 34px;border-radius:12px;text-decoration:none;font-size:1.05rem}
+  footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--dim);font-size:.85rem}
+  footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="glow a"></div><div class="glow b"></div>
+<div class="wrap">
+
+<header>
+  <div class="orb"></div>
+  <h1>A voice-first AI that <em>runs your computer</em></h1>
+  <p class="sub">It hears, sees, speaks and operates your machine — opens apps, runs commands,
+  builds real projects, researches the web, and takes orders from your phone.
+  Open source. Free. It answers only to <strong>your</strong> voice.</p>
+
+  <div class="install">
+    <div class="tabs">
+      <button class="on" id="tab-nix" onclick="pick('nix')">Linux / macOS</button>
+      <button id="tab-win" onclick="pick('win')">Windows</button>
+    </div>
+    <div class="cmd">
+      <code id="cmdtext">curl -fsSL https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.sh | bash</code>
+      <button onclick="copyCmd(this)">Copy</button>
+    </div>
+    <p class="note">One line — the installer handles everything. You'll need a free
+      <a href="https://aistudio.google.com" target="_blank" rel="noopener">Gemini API key</a> on first launch.
+      Your keys, memory and voiceprint never leave your machine.</p>
+  </div>
+</header>
+
+<section>
+  <h2>What it can do</h2>
+  <div class="grid">
+    <div class="card"><div class="ico">🧠</div><h3>Memory & soul</h3>
+      <p>Remembers your preferences, past conversations and how you like to be answered — and uses it every session.</p></div>
+    <div class="card"><div class="ico">🤖</div><h3>Multi-agent system</h3>
+      <p>Simple commands run instantly; multi-step work goes to a Dev, Research, System or Task agent that works in the background and reports back.</p></div>
+    <div class="card"><div class="ico">💻</div><h3>Developer agent</h3>
+      <p>Builds, runs, debugs and stops real projects — Python, React, Node, MongoDB, full-stack MERN — verified and auto-fixed.</p></div>
+    <div class="card"><div class="ico">🔒</div><h3>Voice lock</h3>
+      <p>Local speaker verification: only the enrolled owner's voice gets through. Everyone else hears "Sorry, you are not my owner."</p></div>
+    <div class="card"><div class="ico">📱</div><h3>Phone remote</h3>
+      <p>Scan a QR code and control your PC from your phone — commands, voice, live status, agent tasks.</p></div>
+    <div class="card"><div class="ico">🖥️</div><h3>System control</h3>
+      <p>Apps, files, terminal commands, CPU/RAM monitoring. Destructive actions always wait for an on-screen confirm.</p></div>
+    <div class="card"><div class="ico">🌐</div><h3>World monitor</h3>
+      <p>News, real weather forecasts, AI/tech updates and alerts for severe weather or major breaking news.</p></div>
+    <div class="card"><div class="ico">🎨</div><h3>Glass HUD</h3>
+      <p>Animated avatar, live system cards, agent status, activity timeline, quick actions — no GPU needed.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Things to say</h2>
+  <div class="say">
+    <span>Open YouTube in Chrome</span>
+    <span>Build a MERN notes app with login</span>
+    <span>What's using my RAM?</span>
+    <span>Compare the top 3 phones under 30,000</span>
+    <span>Give me today's briefing</span>
+    <span>What did we talk about last time?</span>
+  </div>
+</section>
+
+<div class="cta">
+  <a class="btn" href="https://github.com/Shanu-Git2002/Ai-operating-assistant" target="_blank" rel="noopener">View on GitHub ★</a>
+  <p class="note" style="margin-top:14px">Works on Linux, Windows and macOS · Python 3.11+</p>
+</div>
+
+<footer>
+  Developed &amp; maintained by <strong>Shanu Kumari</strong> ·
+  based on <a href="https://github.com/FatihMakes/Mark-LV" target="_blank" rel="noopener">MARK LV</a> by FatihMakes ·
+  <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> — free for personal, non-commercial use
+</footer>
+
+</div>
+<script>
+const CMDS = {
+  nix: "curl -fsSL https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.sh | bash",
+  win: "irm https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.ps1 | iex"
+};
+function pick(which){
+  document.getElementById("cmdtext").textContent = CMDS[which];
+  document.getElementById("tab-nix").classList.toggle("on", which==="nix");
+  document.getElementById("tab-win").classList.toggle("on", which==="win");
+}
+function copyCmd(btn){
+  navigator.clipboard.writeText(document.getElementById("cmdtext").textContent).then(()=>{
+    btn.textContent = "Copied!"; setTimeout(()=>btn.textContent="Copy", 1500);
+  });
+}
+</script>
+</body>
+</html>

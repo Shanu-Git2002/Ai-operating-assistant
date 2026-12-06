@@ -22,7 +22,24 @@ Built on the Gemini Live API for native, low-latency voice. Works on Linux, Wind
 
 ---
 
-## ⚡ Quick Start
+## ⚡ Install in one line
+
+**Linux / macOS** — paste this in a terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.sh | bash
+```
+
+**Windows** — paste this in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.ps1 | iex
+```
+
+The installer checks Python (3.11–3.13), fetches the code, sets everything up in an isolated environment, and gives you a launcher: type **`assistant`** on Linux/macOS, or click **AI Operating Assistant** in the Start Menu on Windows.
+
+<details>
+<summary>Prefer to do it manually?</summary>
 
 ```bash
 git clone https://github.com/Shanu-Git2002/Ai-operating-assistant.git
@@ -30,6 +47,7 @@ cd Ai-operating-assistant
 python setup.py        # installs the dependencies for your OS
 python main.py
 ```
+</details>
 
 On first launch the setup screen asks for your **Gemini API key** (free from Google AI Studio). Everything else is optional and can be switched on from inside the app (⚙ / 🎛).
 
