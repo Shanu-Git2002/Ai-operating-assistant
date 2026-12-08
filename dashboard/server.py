@@ -16,6 +16,7 @@ import re
 import secrets
 import socket
 import string
+import subprocess
 import time
 from pathlib import Path
 
@@ -38,7 +39,8 @@ except Exception:
 
 BASE_DIR    = Path(__file__).resolve().parent.parent
 STATIC_DIR  = Path(__file__).parent / "static"
-PORT        = 8000
+PORT        = 9010   # was 8000 — moved off uvicorn's default port so other
+                     # local dev servers (e.g. a FastAPI backend) never steal it
 MAX_UPLOAD_MB = 500
 
 
@@ -326,8 +328,33 @@ _ensure_crypto_js()
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
+def _tailscale_ip() -> str:
+    """Tailscale IPv4 (100.64.0.0/10) of this machine, or "" when not running.
+
+    Preferred for the QR URL: the phone keeps its Tailscale VPN on, so this
+    address reaches the laptop from anywhere — home Wi-Fi included — while a
+    LAN address only works at home. Pairing tokens are stored per-origin in
+    the phone's browser, so one stable address means pairing survives leaving
+    the house.
+    """
+    try:
+        out = subprocess.run(["tailscale", "ip", "-4"],
+                             capture_output=True, text=True, timeout=2)
+        ip = (out.stdout or "").strip().splitlines()[0] if out.returncode == 0 and out.stdout else ""
+        if ip.startswith("100."):
+            return ip
+    except Exception:
+        pass
+    return ""
+
+
 def _local_ip() -> str:
-    """Return the best LAN-facing IPv4 address, no internet required."""
+    """Return the best phone-reachable IPv4 address, no internet required."""
+    # Method 0: Tailscale, when it is up — reachable from anywhere, stable.
+    ts = _tailscale_ip()
+    if ts:
+        return ts
+
     # Method 1: route trick (fast, works when internet is available)
     for probe in ("8.8.8.8", "1.1.1.1", "192.168.1.1"):
         try:
