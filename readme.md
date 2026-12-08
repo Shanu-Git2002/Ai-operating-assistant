@@ -55,6 +55,8 @@ On first launch the setup screen asks for your **Gemini API key** (free from Goo
 
 **Phone remote:** ⚙ → **Remote Control**, then scan the QR code with your phone.
 
+> 🌍 **Control it from anywhere** (not just home Wi-Fi): install [Tailscale](https://tailscale.com) — free — on both the laptop and the phone, sign both into the same account, and keep the phone's Tailscale VPN on. The QR code then automatically uses your stable Tailscale address, so the same pairing works from any network. Keep the laptop on (plugged in, lid open) while you're away.
+
 ---
 
 ## 🗣️ Things to try
