@@ -111,6 +111,47 @@
   .step h3{font-size:1.12rem;font-weight:700;margin:18px 0 8px}
   .step p{color:var(--dim);font-size:.92rem}
 
+  /* inside the assistant — HUD showcase */
+  .hud-stage{margin-top:52px;position:relative}
+  .hud-stage::before{content:"";position:absolute;inset:-40px -60px;border-radius:40px;
+    background:radial-gradient(ellipse 60% 60% at 50% 40%,rgba(255,122,26,.10),transparent 70%);filter:blur(30px);pointer-events:none}
+  .hud{position:relative;background:#0b0d12;border:1px solid #26262e;border-radius:20px;overflow:hidden;
+    box-shadow:0 40px 110px rgba(0,0,0,.65),0 0 0 1px rgba(255,122,26,.05)}
+  .hud-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#0e1016;border-bottom:1px solid #1d1d24}
+  .hud-bar .ttl2{margin-left:12px;color:var(--dim2);font-size:.8rem;font-weight:600;letter-spacing:.08em}
+  .hud-bar .live{margin-left:auto;display:flex;align-items:center;gap:7px;color:#4ade80;font-size:.75rem;font-weight:700}
+  .hud-bar .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:pulse 2s infinite}
+  .hud-grid{display:grid;grid-template-columns:270px 1fr 280px;gap:14px;padding:18px}
+  .hcol{display:flex;flex-direction:column;gap:14px}
+  .hcard{background:rgba(255,255,255,.035);border:1px solid #20202a;border-radius:14px;padding:16px}
+  .hcard .hlbl{color:var(--dim2);font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
+  .avatar-orb{width:120px;height:120px;margin:10px auto;border-radius:50%;position:relative;
+    background:radial-gradient(circle at 35% 30%,#7dd3fc,#2563eb 55%,#0b1b3a 100%);
+    box-shadow:0 0 44px rgba(59,130,246,.55),0 0 110px rgba(59,130,246,.22);animation:breathe 4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .avatar-orb::after{content:"";position:absolute;inset:-11px;border-radius:50%;border:1px dashed rgba(125,211,252,.35);animation:spin 14s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hstate{text-align:center;color:#7dd3fc;font-size:.8rem;font-weight:700;letter-spacing:.1em}
+  .hsub{text-align:center;color:var(--dim2);font-size:.74rem;margin-top:4px}
+  .meter{margin-bottom:12px}
+  .meter .mrow{display:flex;justify-content:space-between;color:var(--dim);font-size:.76rem;margin-bottom:5px}
+  .meter .mrow b{color:var(--text)}
+  .mbar{height:6px;border-radius:99px;background:#1b1b22;overflow:hidden}
+  .mbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#ffb36b)}
+  .chat{display:flex;flex-direction:column;gap:10px;flex:1}
+  .bub{max-width:88%;padding:10px 14px;border-radius:13px;font-size:.82rem;line-height:1.5}
+  .bub.you{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+  .bub.ai{align-self:flex-start;background:#171720;border:1px solid #23232c;color:#d6d6de;border-bottom-left-radius:4px}
+  .bub.ai .tag{color:var(--accent);font-weight:700;font-size:.7rem;letter-spacing:.1em;display:block;margin-bottom:3px}
+  .tline{display:flex;flex-direction:column;gap:0}
+  .tev{display:flex;gap:10px;font-size:.76rem;color:var(--dim);padding:7px 0;border-bottom:1px solid #1a1a21}
+  .tev:last-child{border:none}
+  .tev .dot2{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:4px;flex:none;box-shadow:0 0 6px rgba(255,122,26,.6)}
+  .tev .dot2.b{background:#60a5fa;box-shadow:0 0 6px rgba(96,165,250,.6)}
+  .tev .dot2.g{background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.6)}
+  .tev b{color:#cfcfd6;font-weight:600}
+  @media(max-width:900px){.hud-grid{grid-template-columns:1fr}.hcol.side{display:none}}
+
   /* work assistant band */
   .band{background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid var(--line);border-radius:26px;
     padding:54px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;margin-top:48px;
@@ -247,6 +288,62 @@
       <div class="step rv"><span class="stepnum">03</span>
         <h3>Just speak</h3>
         <p>“Build me a notes app.” “What's using my RAM?” “Give me today's briefing.” It listens, acts and reports back.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <span class="label rv">Inside the assistant</span>
+    <h2 class="rv">Meet your HUD.</h2>
+    <p class="sect-sub rv">A glass heads-up display with a living avatar, live system cards, agent status and an activity timeline — always one glance away.</p>
+    <div class="hud-stage rv">
+      <div class="hud">
+        <div class="hud-bar">
+          <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+          <span class="ttl2">AI OPERATING ASSISTANT — HUD</span>
+          <span class="live">LISTENING</span>
+        </div>
+        <div class="hud-grid">
+          <div class="hcol">
+            <div class="hcard">
+              <div class="hlbl">Assistant</div>
+              <div class="avatar-orb"></div>
+              <div class="hstate">● VOICE LOCKED</div>
+              <div class="hsub">answers only to its owner</div>
+            </div>
+            <div class="hcard">
+              <div class="hlbl">System</div>
+              <div class="meter"><div class="mrow"><span>CPU</span><b>23%</b></div><div class="mbar"><i style="width:23%"></i></div></div>
+              <div class="meter"><div class="mrow"><span>RAM</span><b>58%</b></div><div class="mbar"><i style="width:58%"></i></div></div>
+              <div class="meter" style="margin:0"><div class="mrow"><span>DISK</span><b>41%</b></div><div class="mbar"><i style="width:41%"></i></div></div>
+            </div>
+          </div>
+          <div class="hcol">
+            <div class="hcard" style="flex:1;display:flex;flex-direction:column">
+              <div class="hlbl">Conversation</div>
+              <div class="chat">
+                <div class="bub you">Build me a MERN notes app with login</div>
+                <div class="bub ai"><span class="tag">DEV AGENT · WORKING</span>Starting the Dev agent — scaffolding client &amp; server, wiring MongoDB and JWT auth. I'll report back when it runs.</div>
+                <div class="bub you">What's using my RAM?</div>
+                <div class="bub ai"><span class="tag">SYSTEM</span>Chrome is the heaviest at 2.1 GB across 14 tabs. Want me to list the top 5 processes?</div>
+              </div>
+            </div>
+          </div>
+          <div class="hcol side">
+            <div class="hcard" style="flex:1">
+              <div class="hlbl">Activity</div>
+              <div class="tline">
+                <div class="tev"><span class="dot2 g"></span><span><b>Dev agent</b> — notes-app: backend running on :5000</span></div>
+                <div class="tev"><span class="dot2 b"></span><span><b>Research</b> — compared 3 phones, summary ready</span></div>
+                <div class="tev"><span class="dot2"></span><span><b>Work</b> — 2 items need your attention</span></div>
+                <div class="tev"><span class="dot2 b"></span><span><b>Phone</b> — remote session connected</span></div>
+                <div class="tev"><span class="dot2 g"></span><span><b>Voice lock</b> — owner verified</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
