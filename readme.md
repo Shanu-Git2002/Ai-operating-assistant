@@ -19,7 +19,7 @@ Built on the Gemini Live API for native, low-latency voice. Works on Linux, Wind
 | 📱 | **Mobile remote** | Control it from your phone: commands, voice, live PC status, start/cancel agent tasks, stop projects. |
 | 🔒 | **Voice lock** | Speaker verification — only the enrolled owner's voice reaches the assistant; anyone else hears *"Sorry, you are not my owner."* |
 | 🎨 | **Glass HUD** | Animated 3D avatar, live system cards, agent status, activity timeline, news, quick actions. |
-| 🧭 | **Work briefing** | Ask *"what needs my attention at work?"* — reads your local [Work Assistant](https://github.com/Shanu-Git2002) (Gmail/Slack/Jira/GitHub items with priorities), your missed items and weekly review, by voice. Optional: works only if you run it, degrades gracefully if not. |
+| 🧭 | **Work briefing** | Ask *"what needs my attention at work?"* — reads your local [Work Assistant](./work-assistant) (Gmail/Slack/Jira/GitHub items with priorities), your missed items and weekly review, by voice. Optional: works only if you run it, degrades gracefully if not. |
 
 ---
 
@@ -69,6 +69,20 @@ On first launch the setup screen asks for your **Gemini API key** (free from Goo
 - "Give me today's briefing" · "Latest AI news"
 - "What needs my attention at work?" · "What did I miss this week?"
 - "What did we talk about last time?"
+
+---
+
+## 🧭 Work Assistant (included)
+
+The [`work-assistant/`](./work-assistant) folder is a companion project: a **100% local work-notification aggregator**. A small Chrome extension watches the work sites you allow (Gmail, Slack, Jira, GitHub) using your existing logins — no passwords, no API keys — and sends what needs your attention to a tiny server on your own machine (`127.0.0.1:8765`, SQLite). Nothing ever leaves your laptop.
+
+```bash
+cd work-assistant && ./start.sh          # dashboard at http://localhost:8765
+```
+
+Then load the extension once: `chrome://extensions` → Developer mode → **Load unpacked** → select the `work-assistant/extension` folder.
+
+With both running, the assistant answers *"what needs my attention at work?"*, *"what did I miss this week?"* and *"is work tracking healthy?"* by voice. See [`work-assistant/README.md`](./work-assistant/README.md) and the one-page [`SECURITY-NOTE.md`](./work-assistant/SECURITY-NOTE.md) (for IT approval).
 
 ---
 

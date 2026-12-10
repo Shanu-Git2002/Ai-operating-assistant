@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Work Assistant (local)",
+  "version": "1.0.1",
+  "description": "Watches the work sites you allow and sends what needs your attention to a local server on this laptop. Nothing leaves your machine.",
+  "permissions": ["alarms", "notifications", "storage"],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://app.slack.com/*",
+    "https://*.atlassian.net/*",
+    "https://github.com/*",
+    "http://localhost:8765/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*",
+        "https://app.slack.com/*",
+        "https://*.atlassian.net/*",
+        "https://github.com/*"
+      ],
+      "js": [
+        "adapters/gmail.js",
+        "adapters/slack.js",
+        "adapters/jira.js",
+        "adapters/github.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Work Assistant"
+  }
+}
