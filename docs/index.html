@@ -91,6 +91,15 @@
   .hero-note{margin-top:26px;color:var(--dim2);font-size:.88rem}
   .hero-note b{color:var(--dim);font-weight:600}
 
+  /* meet section — words light up on scroll */
+  .meettxt{max-width:880px;margin:26px auto 0;text-align:center;
+    font-size:clamp(1.5rem,3.6vw,2.5rem);font-weight:700;line-height:1.4;letter-spacing:-.02em}
+  .meettxt .w{color:rgba(255,255,255,.14);transition:color .3s ease,text-shadow .3s ease}
+  .meettxt .w.lit{color:#fff}
+  .meettxt .w.hot{text-shadow:0 0 22px rgba(255,255,255,.55)}
+  .meettxt em{font-style:normal}
+  .meettxt em .w.lit{color:var(--accent);text-shadow:0 0 18px rgba(110,231,243,.45)}
+
   /* ── sections ── */
   section{padding:96px 0;position:relative}
   .label{display:block;text-align:center;color:var(--accent);font-size:.78rem;font-weight:800;
@@ -236,6 +245,17 @@
     <p class="hero-note">Built on the Gemini Live API · by <b>Shanu Kumari</b></p>
   </div>
 </header>
+
+<section id="meet" style="padding:70px 0 30px">
+  <div class="wrap">
+    <span class="label">Meet your assistant</span>
+    <p class="meettxt" id="meettxt">
+      It doesn't wait in a browser tab. It <em>lives in your computer</em> —
+      it hears you, sees your screen, remembers how you like things,
+      and <em>gets work done</em> while you just keep talking.
+    </p>
+  </div>
+</section>
 
 <section id="features" style="padding-top:40px">
   <div class="wrap">
@@ -427,6 +447,45 @@ function copyCmd(btn, id){
       setTimeout(() => { img.src = open; loop(); }, 160);
     }, 2800 + Math.random()*2600);
   })();
+})();
+/* meet section — words light up as you scroll (Stonic-style) */
+(function meetLight(){
+  const el = document.getElementById("meettxt");
+  if (!el) return;
+  function wrap(node){
+    [...node.childNodes].forEach(ch => {
+      if (ch.nodeType === 3){
+        const frag = document.createDocumentFragment();
+        ch.textContent.split(/(\s+)/).forEach(tok => {
+          if (!tok) return;
+          if (/^\s+$/.test(tok)){ frag.append(tok); return; }
+          const s = document.createElement("span");
+          s.className = "w"; s.textContent = tok; frag.append(s);
+        });
+        ch.replaceWith(frag);
+      } else if (ch.nodeType === 1) wrap(ch);
+    });
+  }
+  wrap(el);
+  const words = [...el.querySelectorAll(".w")];
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches){
+    words.forEach(w => w.classList.add("lit")); return;
+  }
+  let ticking = false;
+  function update(){
+    ticking = false;
+    const r = el.getBoundingClientRect();
+    const start = innerHeight * .88, end = innerHeight * .38;
+    const p = Math.min(1, Math.max(0, (start - r.top) / (r.height + start - end)));
+    const lit = Math.round(p * words.length);
+    words.forEach((w, i) => {
+      w.classList.toggle("lit", i < lit);
+      w.classList.toggle("hot", i >= lit - 3 && i < lit); // glowing edge
+    });
+  }
+  addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
+  addEventListener("resize", update);
+  update();
 })();
 (function stars(){
   const c = document.getElementById("stars"), x = c.getContext("2d");
