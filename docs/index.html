@@ -24,7 +24,11 @@
   #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
   .nebula{position:fixed;inset:0;z-index:0;pointer-events:none;background:
     radial-gradient(ellipse 50% 40% at 78% 18%,rgba(56,189,248,.07),transparent 60%),
-    radial-gradient(ellipse 45% 40% at 15% 75%,rgba(45,212,191,.05),transparent 60%)}
+    radial-gradient(ellipse 45% 40% at 15% 75%,rgba(45,212,191,.05),transparent 60%);
+    animation:nebdrift 24s ease-in-out infinite}
+  @keyframes nebdrift{0%,100%{transform:scale(1) translate(0,0);opacity:1}
+    50%{transform:scale(1.12) translate(-1.5%,1.5%);opacity:.75}}
+  @media (prefers-reduced-motion:reduce){.nebula{animation:none}}
   .halo{position:absolute;pointer-events:none;z-index:0;border-radius:50%;filter:blur(110px)}
   .halo.a{width:560px;height:560px;background:rgba(110,231,243,.09);top:-180px;left:50%;transform:translateX(-50%)}
 
@@ -519,19 +523,40 @@ function copyCmd(btn){
 }
 (function stars(){
   const c = document.getElementById("stars"), x = c.getContext("2d");
-  function draw(){
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let S = [];
+  function seed(){
     c.width = innerWidth; c.height = innerHeight;
-    x.clearRect(0,0,c.width,c.height);
     const n = Math.floor(c.width * c.height / 9000);
-    for (let i = 0; i < n; i++){
-      const r = Math.random()*1.3 + .2;
-      x.globalAlpha = Math.random()*.55 + .1;
-      x.fillStyle = Math.random() < .12 ? "#9be9ff".slice(0,7) : "#cfe6ff";
-      x.beginPath(); x.arc(Math.random()*c.width, Math.random()*c.height, r, 0, 7); x.fill();
+    S = Array.from({length:n}, () => ({
+      px: Math.random()*c.width, py: Math.random()*c.height,
+      r: Math.random()*1.3 + .2,
+      a: Math.random()*.55 + .1,            // base brightness
+      tw: Math.random()*2 + .6,             // twinkle speed
+      ph: Math.random()*6.28,               // twinkle phase
+      vy: Math.random()*6 + 2,              // drift px/sec (upward)
+      col: Math.random() < .12 ? "#9be9ff" : "#cfe6ff"
+    }));
+  }
+  let last = 0;
+  function frame(t){
+    const dt = Math.min((t - last)/1000, .05); last = t;
+    x.clearRect(0,0,c.width,c.height);
+    for (const s of S){
+      if (!still){
+        s.py -= s.vy*dt;
+        if (s.py < -2){ s.py = c.height + 2; s.px = Math.random()*c.width; }
+      }
+      const tws = still ? 1 : .55 + .45*Math.sin(t/1000*s.tw + s.ph);
+      x.globalAlpha = s.a * tws;
+      x.fillStyle = s.col;
+      x.beginPath(); x.arc(s.px, s.py, s.r, 0, 7); x.fill();
     }
     x.globalAlpha = 1;
+    if (!still) requestAnimationFrame(frame);
   }
-  draw(); addEventListener("resize", draw);
+  seed(); requestAnimationFrame(frame);
+  addEventListener("resize", () => { seed(); if (still) requestAnimationFrame(frame); });
 })();
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
