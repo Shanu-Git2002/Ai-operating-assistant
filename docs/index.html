@@ -215,8 +215,12 @@
     background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
   .feat-alt .card:hover{transform:none;background:none;border:0;box-shadow:none}
   .feat-alt .fimg{aspect-ratio:16/11;border-radius:16px;overflow:hidden;
-    display:flex;align-items:center;justify-content:center}
-  .feat-alt .fimg img{width:100%;height:100%;object-fit:cover}
+    display:flex;align-items:center;justify-content:center;
+    font-size:110px; /* emoji fallback if an image is missing */
+    background:linear-gradient(160deg,#16182a,#0b0c16);
+    border:1px solid rgba(255,255,255,.10)}
+  .feat-alt .fimg img{width:100%;height:100%;object-fit:cover;
+    background:linear-gradient(160deg,#16182a,#0b0c16)}
   .feat-alt .eyebrow{font-size:13px;letter-spacing:.35em;text-transform:uppercase;
     color:var(--accent);margin-bottom:18px;font-weight:500}
   .feat-alt .ftxt h3{font-size:clamp(32px,3.6vw,52px);line-height:1.08;font-weight:600;
