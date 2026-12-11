@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body{width:280px;background:#0b0e14;color:#e6ebf4;font-family:system-ui,sans-serif;margin:0;padding:14px}
+  h3{margin:0 0 10px;font-size:1rem}
+  .row{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.85rem}
+  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .ok{background:#34d399}.warn{background:#fbbf24}.login{background:#f87171}.down{background:#f87171}
+  .dim{color:#8b95a8;font-size:.78rem}
+  button{width:100%;margin-top:12px;background:#5eead4;color:#06281f;border:none;border-radius:8px;padding:9px;font-weight:600;cursor:pointer}
+  #err{color:#f87171;font-size:.82rem;margin-top:8px}
+</style>
+</head>
+<body>
+<h3>🧭 Work Assistant</h3>
+<div id="list" class="dim">checking…</div>
+<div id="err"></div>
+<button id="open">Open dashboard</button>
+<script src="popup.js"></script>
+</body>
+</html>

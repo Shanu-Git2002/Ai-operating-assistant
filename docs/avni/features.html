@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVNI — Features</title>
+<meta name="claude:search" content="A features section for the AVNI AI voice assistant landing page. Twelve feature cards on either side connect by glowing wires to a central panel that shows a teal holographic image for each feature. Hovering a card switches the image, title and status pill; it auto-cycles otherwise. Dark sci-fi HUD style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#03090c; --panel:#071419; --line:#0f2a31; --text:#d7f3f1; --muted:#7fa3a6;
+    --cyan:#38d6f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+
+  .features{position:relative;max-width:1320px;margin:0 auto;padding:80px 24px 96px}
+  .features__head{text-align:center;margin-bottom:56px}
+  .eyebrow{font:500 12px/1 "JetBrains Mono",monospace;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);opacity:.85}
+  .features__head h2{font-size:clamp(28px,4vw,44px);font-weight:600;margin:14px 0 12px;letter-spacing:-.01em}
+  .features__head p{color:var(--muted);max-width:560px;margin:0 auto;line-height:1.6}
+
+  .stage{position:relative;display:grid;grid-template-columns:240px 1fr 240px;gap:88px;align-items:center}
+  .col{display:flex;flex-direction:column;gap:14px;position:relative;z-index:2}
+
+  /* feature card – clipped corner like the reference */
+  .feat{
+    --c:var(--cyan);
+    position:relative;display:flex;align-items:center;gap:14px;width:100%;
+    padding:12px 16px 12px 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,#08161b),#081318);
+    border:1px solid color-mix(in srgb,var(--c) 28%,transparent);
+    border-radius:12px;
+    color:var(--text);cursor:pointer;text-align:left;font:inherit;
+    transition:transform .25s ease, background .25s, border-color .25s, box-shadow .25s;
+  }
+  .feat:hover{transform:translateX(3px)}
+  .col--right .feat:hover{transform:translateX(-3px)}
+  .feat__icon{
+    flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:8px;
+    border:1px solid color-mix(in srgb,var(--c) 45%,transparent);
+    background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)
+  }
+  .feat__icon svg{width:19px;height:19px}
+  .feat__label{font:700 13px/1.1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
+  .feat__sub{display:block;font:400 11.5px/1.3 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted);margin-top:5px}
+  .feat__dot{position:absolute;top:50%;width:6px;height:6px;border-radius:50%;background:var(--c);transform:translateY(-50%);box-shadow:0 0 8px var(--c)}
+  .col--left .feat__dot{right:8px}
+  .col--right .feat{flex-direction:row-reverse;text-align:right;padding:12px 12px 12px 16px;}
+  .col--right .feat__dot{left:8px}
+  .feat.is-active{
+    background:linear-gradient(90deg,color-mix(in srgb,var(--c) 26%,#08161b),color-mix(in srgb,var(--c) 10%,#081318));
+    border-color:color-mix(in srgb,var(--c) 70%,transparent);
+  }
+  .feat.is-active .feat__label{color:#fff}
+
+  /* connectors */
+  .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+  .wire{fill:none;stroke-width:1.4;opacity:.28;transition:opacity .3s, stroke-width .3s}
+  .wire.is-active{opacity:1;stroke-width:2;stroke-dasharray:6 7;animation:flow 0.9s linear infinite;filter:drop-shadow(0 0 4px currentColor)}
+  .wire-node{opacity:.4}
+  .wire-node.is-active{opacity:1}
+  @keyframes flow{to{stroke-dashoffset:-13}}
+
+  /* center panel */
+  .panel{position:relative;z-index:2;aspect-ratio:16/11;border:1px solid #16363e;background:#030c10;
+    border-radius:16px;overflow:hidden}
+  .panel__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:0;transform:scale(1.04);
+    transition:opacity .7s ease, transform 4.5s ease}
+  .panel__img.is-on{opacity:1;transform:scale(1);animation:drift 7s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-10px,-8px)}}
+  .scan{position:absolute;left:0;right:0;height:90px;top:-90px;z-index:2;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(56,214,240,.10) 70%,rgba(120,240,255,.22) 98%,transparent);animation:scan 4.5s linear infinite}
+  @keyframes scan{to{top:100%}}
+  .feat.is-active{animation:glow 1.6s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 22px -4px var(--c)}}
+  .pulse{filter:drop-shadow(0 0 5px currentColor)}
+  .panel::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(3,9,12,.0) 70%,rgba(3,9,12,.6)),
+               repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+  .panel__top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+  .tag{font:500 11px/1 "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .tag i{width:7px;height:7px;border-radius:50%;background:#3ee6a5;box-shadow:0 0 8px #3ee6a5;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .gear{width:34px;height:34px;display:grid;place-items:center;border:1px solid #1d4650;border-radius:8px;background:rgba(5,20,25,.7);color:var(--cyan);cursor:pointer}
+  .gear svg{width:17px;height:17px}
+  .gear.is-active{background:rgba(56,214,240,.15);border-color:var(--cyan)}
+  .panel__info{position:absolute;left:24px;right:24px;bottom:72px;z-index:3}
+  .panel__info h3{font-size:22px;font-weight:600;margin-bottom:6px}
+  .panel__info p{color:#a9c8c9;font-size:14.5px;line-height:1.55;max-width:520px}
+  .status{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;
+    display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:999px;white-space:nowrap;
+    background:rgba(5,18,23,.82);border:1px solid #1d4650;backdrop-filter:blur(6px);font-size:13.5px;color:#cfeeee}
+  .bars{display:flex;gap:2px;align-items:center;height:12px}
+  .bars span{width:2px;background:var(--cyan);border-radius:2px;animation:eq 1s ease-in-out infinite}
+  .bars span:nth-child(2){animation-delay:.15s}.bars span:nth-child(3){animation-delay:.3s}.bars span:nth-child(4){animation-delay:.45s}
+  @keyframes eq{0%,100%{height:3px}50%{height:12px}}
+  .status .x{color:var(--muted);font-size:15px;margin-left:4px}
+  .progress{position:absolute;left:0;bottom:0;height:2px;background:var(--cyan);z-index:4;width:0}
+  .progress.run{animation:prog linear forwards}
+  @keyframes prog{to{width:100%}}
+
+
+  /* dashboard widgets shown over the image */
+  .panel.has-hud .panel__img.is-on{opacity:.45}
+  .hud{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) scale(.97);z-index:3;width:min(400px,78%);
+    opacity:0;transition:opacity .45s ease, transform .45s ease;pointer-events:none}
+  .hud.is-on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .card{background:rgba(6,20,26,.82);border:1px solid #1d4650;border-radius:12px;padding:14px 16px;backdrop-filter:blur(8px);
+    box-shadow:0 10px 40px rgba(0,0,0,.45)}
+  .card h4{display:flex;align-items:center;gap:8px;font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--hc,#38d6f0);margin-bottom:12px}
+  .card h4 small{margin-left:auto;font:500 10px/1 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.1em}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(29,70,80,.5)}
+  .row:last-child{border-bottom:0}
+  .row span:first-child{color:#9dbcbe}
+  .ok{color:#3ee6a5;font-weight:600;display:flex;align-items:center;gap:6px}
+  .ok::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{background:rgba(9,30,37,.85);border:1px solid #173a43;border-radius:9px;padding:9px 10px}
+  .stat b{display:block;font-size:15px;margin-top:3px}
+  .stat em{font-style:normal;font-size:10.5px;color:var(--muted)}
+  .meter{height:3px;border-radius:2px;background:#123038;margin-top:7px;overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:2px;background:var(--mc,#38d6f0);transition:width .8s}
+  .msg{font-size:13px;line-height:1.45;padding:8px 11px;border-radius:10px;margin-bottom:8px;max-width:85%}
+  .msg.me{margin-left:auto;background:rgba(56,214,240,.16);border:1px solid rgba(56,214,240,.35)}
+  .msg.ai{background:rgba(9,30,37,.9);border:1px solid #173a43}
+  .msg.ai b{color:#5ee0c1;font-size:11px;display:block;margin-bottom:2px;letter-spacing:.08em}
+  .log{font:12px/1.65 "JetBrains Mono",ui-monospace,monospace;color:#a9c8c9;height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+  .log span{color:#5f8a8e}
+  .drop{border:1.5px dashed #2a5e69;border-radius:10px;padding:20px 12px;text-align:center;font-size:13px}
+  .drop svg{width:26px;height:26px;color:#38d6f0;margin-bottom:6px}
+  .drop small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+  .cmd{display:flex;gap:8px}
+  .cmd div{flex:1;background:#06161b;border:1px solid #1d4650;border-radius:8px;padding:10px 12px;font-size:13px;color:#cfeeee;min-height:40px}
+  .cmd div::after{content:"▍";color:#38d6f0;animation:pulse 1s infinite}
+  .cmd button{width:42px;border:0;border-radius:8px;background:#1fbf8a;color:#03110c;font-size:16px}
+  .btns{display:flex;gap:8px;margin-top:10px}
+  .btns span{flex:1;text-align:center;font:700 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.06em;color:#ff6b7a;border:1px solid #7a2632;border-radius:8px;padding:9px 4px;background:rgba(122,38,50,.15)}
+  .agent{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(29,70,80,.5);font-size:13px}
+  .agent:last-child{border-bottom:0}
+  .agent i{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:rgba(178,140,255,.15);color:#b28cff;font-style:normal;font-size:11px;font-weight:700}
+  .agent em{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted);border:1px solid #1d4650;border-radius:6px;padding:3px 8px}
+  .agent em.run{color:#3ee6a5;border-color:#1f6b52}
+  .big{font-size:30px;font-weight:600;letter-spacing:-.01em}
+  @media (max-width:980px){.hud{width:86%}.log{height:120px}}
+
+  /* mobile */
+  @media (max-width:980px){
+    .stage{grid-template-columns:1fr;gap:20px}
+    .wires{display:none}
+    .col{flex-direction:row;overflow-x:auto;gap:10px;padding-bottom:6px;scrollbar-width:none}
+    .col::-webkit-scrollbar{display:none}
+    .feat{width:auto;flex:none}
+    .col--right .feat{flex-direction:row;text-align:left}
+    .feat__sub,.feat__dot{display:none}
+    .col--left{order:1}.col--right{order:2}.panel{order:3}
+    .panel{aspect-ratio:3/4}
+    .panel__img{object-position:center 20%}
+    .panel__info{bottom:76px}
+    .status{font-size:12.5px}
+  }
+  body.embed{background:transparent;overflow:hidden;min-height:0;height:100vh}
+  body.embed .features__head{display:none}
+  body.embed .features{position:absolute;left:50%;top:50%;width:1320px;max-width:none;padding:10px 20px;transform-origin:center}
+  @media (max-width:980px){body.embed .stage{grid-template-columns:240px 1fr 240px;gap:88px}
+    body.embed .wires{display:block}body.embed .col{flex-direction:column;overflow:visible}
+    body.embed .feat{width:100%}body.embed .feat__sub,body.embed .feat__dot{display:block}
+    body.embed .col--right .feat{flex-direction:row-reverse;text-align:right}
+    body.embed .col--left{order:0}body.embed .col--right{order:0}body.embed .panel{order:0;aspect-ratio:16/11}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="features" id="features">
+  <div class="features__head">
+    <span class="eyebrow">// Inside AVNI</span>
+    <h2>One voice. Every part of your computer.</h2>
+    <p>Each module plugs into AVNI's core. Pick one to see what happens when you talk to it.</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="col col--left" id="colLeft"></div>
+
+    <div class="panel" id="panel">
+      <div class="panel__top">
+        <span class="tag"><i></i>AVNI CORE · ONLINE</span>
+        <button class="gear" id="gearBtn" aria-label="Settings" title="Settings"></button>
+      </div>
+      <div id="imgs"></div>
+      <div class="scan"></div>
+      <div class="hud" id="hud"></div>
+      <div class="status"><span class="bars"><span></span><span></span><span></span><span></span></span><span id="pStatus"></span><span class="x">×</span></div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="col col--right" id="colRight"></div>
+    <svg class="wires" id="wires"></svg>
+  </div>
+</section>
+
+<script>
+const ICON = {
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+  core:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
+  agents:'<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M9.5 13h.01M14.5 13h.01M9 16.5h6"/><circle cx="12" cy="3.5" r="1"/>',
+  monitor:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  info:'<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  command:'<path d="m5 8 4 4-4 4M12 17h7"/>',
+  log:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  voice:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+  wake:'<path d="M2 12h2M6 8v8M10 5v14M14 8v8M18 10v4M22 12h0"/>',
+  memory:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
+  skills:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
+  character:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  vision:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  screen:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+  files:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  auto:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  reminder:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/>',
+  privacy:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9a2 2 0 0 1 4 0v2"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4z"/>'
+};
+
+const FEATURES = [
+  // left column
+  {id:'voice', icon:'voice', side:'L', label:'Voice', sub:'Talk naturally, hands-free', color:'#38d6f0', img:'01-voice',
+   status:'Opening the voice channel…'},
+  {id:'chat', icon:'chat', side:'L', label:'Chat', sub:'Type when you can’t talk', color:'#5ee0c1', img:'14-chat',
+   status:'Opening chat…'},
+  {id:'core', icon:'core', side:'L', label:'AI Core', sub:'Status, voice lock, version', color:'#3ee67f', img:'02-wake-word',
+   status:'AI Core active · Voice locked'},
+  {id:'agents', icon:'agents', side:'L', label:'Agents', sub:'Dev Agent & more', color:'#b28cff', img:'17-agents',
+   status:'Dev Agent ready…'},
+  {id:'monitor', icon:'monitor', side:'L', label:'System Monitor', sub:'CPU, memory, network, disk', color:'#3fb8ff', img:'15-system-monitor',
+   status:'Reading CPU · RAM · Network…'},
+  {id:'info', icon:'info', side:'L', label:'System Info', sub:'OS, uptime, temperature', color:'#f0c040', img:'16-system-info',
+   status:'Collecting system info…'},
+  // right column
+  {id:'screen', icon:'screen', side:'R', label:'Screen', sub:'Sees & controls your screen', color:'#38d6f0', img:'06-screen-control',
+   status:'Taking control of the screen…'},
+  {id:'files', icon:'files', side:'R', label:'File Upload', sub:'Images, PDF, docs, code', color:'#f0c040', img:'07-files',
+   status:'Upload & analyze…'},
+  {id:'command', icon:'command', side:'R', label:'Command Input', sub:'Type any command', color:'#3ee67f', img:'18-command-input',
+   status:'Waiting for your command…'},
+  {id:'log', icon:'log', side:'R', label:'Activity Log', sub:'Everything AVNI does, live', color:'#3fb8ff', img:'19-activity-log',
+   status:'Streaming activity in real time…'},
+  {id:'vision', icon:'vision', side:'R', label:'Vision', sub:'Understands what it sees', color:'#b28cff', img:'05-vision',
+   status:'Opening the camera feed…'},
+  {id:'security', icon:'privacy', side:'R', label:'Security', sub:'Interrupt, mute, runs locally', color:'#ff5a6e', img:'10-privacy',
+   status:'Security cleared · Local session'},
+];
+const SETTINGS = {id:'settings', label:'Settings', color:'#38d6f0', img:'11-settings', title:'Settings', status:'Opening settings…'};
+
+const IMG_DIR = 'images/';
+const DURATION = 4500;
+const svgIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+
+const L = document.getElementById('colLeft'), R = document.getElementById('colRight');
+const imgs = document.getElementById('imgs'), wires = document.getElementById('wires');
+const all = [...FEATURES, SETTINGS];
+
+FEATURES.forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'feat'; b.dataset.id = f.id; b.style.setProperty('--c', f.color);
+  b.innerHTML = `<span class="feat__icon">${svgIcon(f.icon)}</span><span><span class="feat__label">${f.label}</span><span class="feat__sub">${f.sub}</span></span><span class="feat__dot"></span>`;
+  (f.side === 'L' ? L : R).appendChild(b);
+});
+document.getElementById('gearBtn').innerHTML = svgIcon('settings');
+all.forEach(f => {
+  const im = new Image(); im.src = IMG_DIR + f.img + '.webp'; im.alt = f.label || f.title;
+  im.className = 'panel__img'; im.dataset.id = f.id; im.loading = 'eager';
+  imgs.appendChild(im);
+});
+
+/* draw connector wires from each card to the panel */
+function drawWires(){
+  const stEl = document.getElementById('stage');
+  const sr = stEl.getBoundingClientRect();
+  const k = sr.width / stEl.offsetWidth || 1;           // works when the section is scaled (embed mode)
+  const rel = el => { const r = el.getBoundingClientRect();
+    return {l:(r.left-sr.left)/k, t:(r.top-sr.top)/k, w:r.width/k, h:r.height/k}; };
+  const P = rel(document.getElementById('panel'));
+  wires.setAttribute('viewBox', `0 0 ${stEl.offsetWidth} ${stEl.offsetHeight}`);
+  let html = '';
+  for (const side of ['L','R']) {
+    const list = FEATURES.filter(f=>f.side===side), n = list.length;
+    const xP = side==='L' ? P.l : P.l + P.w;
+    list.forEach((f,i) => {
+      const r = rel(document.querySelector(`.feat[data-id="${f.id}"]`));
+      const y1 = r.t + r.h/2;
+      const x1 = side==='L' ? r.l + r.w : r.l;
+      const yP = P.t + P.h/2 + (i - (n-1)/2) * 7;
+      const gap = xP - x1, a = x1 + gap*0.22, b = x1 + gap*0.62;
+      html += `<path class="wire" data-id="${f.id}" d="M${x1},${y1} H${a} L${b},${yP} H${xP}" stroke="${f.color}" style="color:${f.color}"/>`;
+      html += `<circle class="wire-node" data-id="${f.id}" cx="${a}" cy="${y1}" r="2.6" fill="${f.color}"/>`;
+      const dur = (2.4 + (i % 3) * 0.5).toFixed(1), beg = (i * 0.37).toFixed(2);
+      html += `<circle class="pulse" r="2.4" fill="${f.color}" style="color:${f.color}"><animateMotion dur="${dur}s" begin="${beg}s" repeatCount="indefinite" path="M${x1},${y1} H${a} L${b},${yP} H${xP}"/></circle>`;
+    });
+    html += `<circle cx="${xP}" cy="${P.t + P.h/2}" r="4" fill="#38d6f0" opacity=".9"/>`;
+  }
+  wires.innerHTML = html;
+  setActive(current, false);
+}
+
+/* embed mode: used inside the AVNI dashboard centre (features.html#embed) */
+const EMBED = location.hash === '#embed';
+function fitEmbed(){
+  if (!EMBED) return;
+  const sec = document.getElementById('features');
+  const k = Math.min(innerWidth / 1320, innerHeight / sec.offsetHeight, 1.25);
+  sec.style.transform = `translate(-50%,-50%) scale(${k})`;
+  drawWires();
+}
+if (EMBED) { document.body.classList.add('embed'); addEventListener('resize', fitEmbed); addEventListener('load', fitEmbed); }
+
+
+/* ---- live dashboard widgets (values from the AVNI app) ---- */
+const LIVE = {cpu:24, mem:5.6, up:4*3600+56*60+12, net:2, procs:347};
+const pad = n => String(n).padStart(2,'0');
+const fmtUp = t => `${pad(Math.floor(t/3600))}:${pad(Math.floor(t/60)%60)}:${pad(t%60)}`;
+const stat = (label, val, extra, pct, c) => `<div class="stat"><em>${label}${extra?' · '+extra:''}</em><b data-k="${label}">${val}</b><div class="meter" style="--mc:${c}"><i style="width:${pct}%"></i></div></div>`;
+const logLines = ['AVNI online.','Voice channel ready.','Wake word armed: “Hey Avni”.','Screen access granted.','Dev Agent idle.','Memory synced.','Reconnected — conversation restored.','AVNI online.'];
+const now = () => {const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};
+const HUD = {
+  voice: () => `<div class="card" style="--hc:#38d6f0"><h4>VOICE <small>LISTENING…</small></h4>
+     <div class="msg me">Hey Avni, YouTube pe lo-fi music chala do</div>
+     <div class="msg ai"><b>AVNI</b>Chala diya — volume 40% pe rakha hai.</div></div>`,
+  chat: () => `<div class="card" style="--hc:#5ee0c1"><h4>CHAT <small>TEXT MODE</small></h4>
+     <div class="msg me">Chrome kholo aur mera mail check karo</div>
+     <div class="msg ai"><b>AVNI</b>Chrome khol diya. 3 naye mails hain — ek client ka, do newsletters.</div>
+     <div class="msg me">Client wala padh ke sunao</div></div>`,
+  core: () => `<div class="card" style="--hc:#3ee67f"><h4>AI CORE</h4>
+     <div class="row"><span>Status</span><span class="ok">Active</span></div>
+     <div class="row"><span>Voice Lock</span><span class="ok">Locked</span></div>
+     <div class="row"><span>Security</span><span class="ok">Cleared</span></div>
+     <div class="row"><span>Version</span><span style="color:#38d6f0;font-weight:600">AI OA v1.0</span></div></div>`,
+  agents: () => `<div class="card" style="--hc:#b28cff"><h4>AGENTS</h4>
+     <div class="agent"><i>&lt;/&gt;</i><div>Dev Agent<br><small style="color:var(--muted)">writes & runs code</small></div><em>Idle</em></div>
+     <div class="agent"><i>WEB</i><div>Browser Agent<br><small style="color:var(--muted)">searches & fills forms</small></div><em class="run">Running</em></div>
+     <div class="agent"><i>FS</i><div>File Agent<br><small style="color:var(--muted)">finds & organises files</small></div><em>Idle</em></div></div>`,
+  monitor: () => `<div class="card" style="--hc:#3fb8ff"><h4>SYSTEM MONITOR <small>LIVE</small></h4><div class="stats">
+     ${stat('CPU', LIVE.cpu+'%', '8 cores', LIVE.cpu, '#38d6f0')}
+     ${stat('Memory', LIVE.mem.toFixed(1)+' / 7 GB', Math.round(LIVE.mem/7*100)+'%', LIVE.mem/7*100, '#b28cff')}
+     ${stat('Network', '↓'+LIVE.net+' KB/s', '↑26 KB/s', 12, '#3fb8ff')}
+     ${stat('Disk', '35 / 233 GB', '16%', 16, '#f0c040')}</div></div>`,
+  info: () => `<div class="card" style="--hc:#f0c040"><h4>SYSTEM INFO</h4>
+     <div class="row"><span>OS</span><span>Ubuntu 24.10</span></div>
+     <div class="row"><span>Uptime</span><span data-k="up">${fmtUp(LIVE.up)}</span></div>
+     <div class="row"><span>Processes</span><span data-k="procs">${LIVE.procs}</span></div>
+     <div class="row"><span>Temperature</span><span>58°C</span></div></div>`,
+  screen: () => `<div class="card" style="--hc:#38d6f0"><h4>SCREEN <small>SHARED</small></h4>
+     <div class="row"><span>Active window</span><span>Google Chrome</span></div>
+     <div class="row"><span>Last action</span><span>Clicked “Compose”</span></div>
+     <div class="row"><span>Control</span><span class="ok">Mouse & keyboard</span></div></div>`,
+  files: () => `<div class="card" style="--hc:#f0c040"><h4>FILE UPLOAD <small>UPLOAD & ANALYZE</small></h4>
+     <div class="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><br>Drop file here or <b style="color:#38d6f0">Click to Browse</b>
+     <small>Images · Video · Audio · PDF · Docs · Code · Data</small></div></div>`,
+  command: () => `<div class="card" style="--hc:#3ee67f"><h4>COMMAND INPUT</h4>
+     <div class="cmd"><div data-k="typed"></div><button>➤</button></div>
+     <div class="btns"><span>■ INTERRUPT [ESC]</span><span>MICROPHONE MUTED</span></div></div>`,
+  log: () => `<div class="card" style="--hc:#3fb8ff"><h4>ACTIVITY LOG <small>REAL-TIME ●</small></h4>
+     <div class="log" data-k="log">${logLines.slice(0,6).map(l=>`<div><span>[${now()}]</span> SYS: ${l}</div>`).join('')}</div></div>`,
+  vision: () => `<div class="card" style="--hc:#b28cff"><h4>VISION <small>CAMERA</small></h4>
+     <div class="row"><span>Detected</span><span>Invoice (PDF on screen)</span></div>
+     <div class="row"><span>Read</span><span>Total ₹12,400 · Due 15 Dec</span></div>
+     <div class="row"><span>Next</span><span style="color:#5ee0c1">Add reminder?</span></div></div>`,
+  security: () => `<div class="card" style="--hc:#ff5a6e"><h4>SECURITY</h4>
+     <div class="row"><span>Voice Lock</span><span class="ok">Locked</span></div>
+     <div class="row"><span>Data</span><span class="ok">Stays on this PC</span></div>
+     <div class="btns"><span>■ INTERRUPT [ESC]</span><span>[F4] MUTE</span></div></div>`,
+};
+const hud = document.getElementById('hud');
+const panelEl = document.getElementById('panel');
+const CMD = 'Open VS Code and run my project';
+let typeIdx = 0, logIdx = 6;
+function showHud(id){
+  const make = HUD[id];
+  hud.classList.remove('is-on');
+  panelEl.classList.toggle('has-hud', !!make);
+  if (!make) return;
+  hud.innerHTML = make(); typeIdx = 0;
+  requestAnimationFrame(() => hud.classList.add('is-on'));
+}
+setInterval(() => {
+  LIVE.cpu = Math.max(8, Math.min(68, LIVE.cpu + Math.round((Math.random()-.5)*10)));
+  LIVE.mem = Math.max(4.8, Math.min(6.4, LIVE.mem + (Math.random()-.5)*.2));
+  LIVE.net = Math.max(1, Math.min(48, LIVE.net + Math.round((Math.random()-.4)*6)));
+  LIVE.up += 1; LIVE.procs += Math.round((Math.random()-.5)*3);
+  if (current === 'monitor') { hud.querySelector('.stats').outerHTML = HUD.monitor().match(/<div class="stats">[\s\S]*<\/div><\/div>$/)[0].replace(/<\/div>$/,''); }
+  if (current === 'info') { hud.querySelector('[data-k=up]').textContent = fmtUp(LIVE.up); hud.querySelector('[data-k=procs]').textContent = LIVE.procs; }
+  if (current === 'log') { const box = hud.querySelector('[data-k=log]'); const d = document.createElement('div');
+    d.innerHTML = `<span>[${now()}]</span> SYS: ${logLines[logIdx++ % logLines.length]}`; box.appendChild(d); if (box.children.length > 7) box.firstElementChild.remove(); }
+}, 1000);
+setInterval(() => {
+  if (current !== 'command') return;
+  const el = hud.querySelector('[data-k=typed]'); if (!el) return;
+  if (typeIdx <= CMD.length) el.textContent = CMD.slice(0, typeIdx++);
+}, 70);
+
+let current = 'voice', timer = null, paused = false, resumeT = null;
+function pauseThenResume(ms = 7000){ paused = true; clearTimeout(resumeT); resumeT = setTimeout(() => { paused = false; restartTimer(); }, ms); }
+const pS = document.getElementById('pStatus');
+const prog = document.getElementById('progress');
+
+function setActive(id, restart = true){
+  current = id;
+  const f = all.find(x => x.id === id);
+  document.querySelectorAll('.feat').forEach(e => e.classList.toggle('is-active', e.dataset.id === id));
+  document.getElementById('gearBtn').classList.toggle('is-active', id === 'settings');
+  document.querySelectorAll('.wire, .wire-node').forEach(e => e.classList.toggle('is-active', e.dataset.id === id));
+  document.querySelectorAll('.panel__img').forEach(e => e.classList.toggle('is-on', e.dataset.id === id));
+  pS.textContent = f.status;
+  if (window.parent !== window) window.parent.postMessage({avniActive: id}, '*');
+  if (restart || hud.dataset.id !== id) { showHud(id); hud.dataset.id = id; }
+  document.querySelector('.bars').style.setProperty('--c', f.color);
+  document.querySelectorAll('.bars span').forEach(s => s.style.background = f.color);
+  prog.style.background = f.color;
+  if (restart) restartTimer();
+}
+function restartTimer(){
+  clearTimeout(timer);
+  prog.classList.remove('run'); void prog.offsetWidth;
+  if (paused) return;
+  prog.style.animationDuration = DURATION + 'ms'; prog.classList.add('run');
+  timer = setTimeout(() => {
+    const i = FEATURES.findIndex(f => f.id === current);
+    setActive(FEATURES[(i + 1) % FEATURES.length].id);
+  }, DURATION);
+}
+
+document.querySelectorAll('.feat').forEach(b => {
+  b.addEventListener('mouseenter', () => { pauseThenResume(); setActive(b.dataset.id); });
+  b.addEventListener('click', () => { pauseThenResume(); setActive(b.dataset.id); });
+});
+document.getElementById('gearBtn').addEventListener('click', () => { pauseThenResume(); setActive('settings'); });
+document.getElementById('stage').addEventListener('mouseleave', () => { clearTimeout(resumeT); paused = false; restartTimer(); });
+
+window.addEventListener('resize', drawWires);
+window.addEventListener('load', drawWires);
+document.fonts && document.fonts.ready.then(drawWires);
+drawWires();
+setActive('voice');
+fitEmbed();
+window.avniSelect = id => { pauseThenResume(); setActive(id); };
+addEventListener('message', e => { const id = e.data && e.data.avni; if (id && all.some(f => f.id === id)) avniSelect(id); });
+</script>
+</body>
+</html>

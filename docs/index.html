@@ -4,150 +4,542 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Operating Assistant — a voice-first AI that runs your computer</title>
-<meta name="description" content="An open-source, voice-first personal AI that hears, sees, speaks and operates your computer. Voice lock, multi-agent system, phone remote. Free — runs on your machine.">
+<meta name="description" content="An open-source, voice-first personal AI that hears, sees, speaks and operates your computer. Voice lock, multi-agent system, phone remote, local work briefings. Free — runs on your machine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#06080f; --panel:rgba(255,255,255,.045); --line:rgba(255,255,255,.1);
-    --text:#e8ecf4; --dim:#8b94a7; --accent:#5eead4; --accent2:#818cf8;
+    --bg:#05070c; --bg2:#090c13; --panel:#0d1118; --line:#1c2230;
+    --text:#f2f5f9; --dim:#94a0b4; --dim2:#5d6878;
+    --accent:#6ee7f3; --accent-soft:rgba(110,231,243,.10); --accent-line:rgba(110,231,243,.32);
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.6;overflow-x:hidden}
-  .glow{position:fixed;width:60vw;height:60vw;border-radius:50%;filter:blur(120px);opacity:.14;pointer-events:none;z-index:0}
-  .glow.a{background:var(--accent);top:-20vw;right:-15vw}
-  .glow.b{background:var(--accent2);bottom:-25vw;left:-15vw}
-  .wrap{max-width:980px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
-  header{padding:96px 0 64px;text-align:center}
-  .orb{width:88px;height:88px;margin:0 auto 28px;border-radius:50%;
-    background:radial-gradient(circle at 35% 35%, #aefcf0, var(--accent) 45%, #0b3b36 100%);
-    box-shadow:0 0 50px rgba(94,234,212,.55), 0 0 120px rgba(94,234,212,.25);
-    animation:breathe 4s ease-in-out infinite}
-  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-  h1{font-size:clamp(2rem,5.5vw,3.4rem);font-weight:700;letter-spacing:-.02em;line-height:1.15}
-  h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{color:var(--dim);font-size:1.15rem;max-width:620px;margin:18px auto 0}
-  .install{margin:44px auto 0;max-width:720px;text-align:left}
-  .tabs{display:flex;gap:8px;margin-bottom:10px}
-  .tabs button{background:var(--panel);border:1px solid var(--line);color:var(--dim);
-    padding:7px 18px;border-radius:9px 9px 0 0;cursor:pointer;font-size:.9rem}
-  .tabs button.on{color:var(--text);border-color:var(--accent);background:rgba(94,234,212,.08)}
-  .cmd{display:flex;align-items:center;gap:12px;background:#0c1018;border:1px solid var(--line);
-    border-radius:12px;padding:16px 18px}
-  .cmd code{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:#b8f5e8;
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;overflow-x:hidden}
+  ::selection{background:var(--accent);color:#fff}
+  a{color:inherit}
+
+  /* cosmic background */
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .nebula{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+    radial-gradient(ellipse 50% 40% at 78% 18%,rgba(56,189,248,.07),transparent 60%),
+    radial-gradient(ellipse 45% 40% at 15% 75%,rgba(45,212,191,.05),transparent 60%);
+    animation:nebdrift 24s ease-in-out infinite}
+  @keyframes nebdrift{0%,100%{transform:scale(1) translate(0,0);opacity:1}
+    50%{transform:scale(1.12) translate(-1.5%,1.5%);opacity:.75}}
+  @media (prefers-reduced-motion:reduce){.nebula{animation:none}}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+  /* ── nav ── */
+  nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width:min(1060px,calc(100% - 28px));
+    display:flex;align-items:center;gap:22px;padding:10px 12px 10px 18px;border-radius:16px;
+    background:rgba(16,16,20,.82);backdrop-filter:blur(14px);border:1px solid var(--line);
+    box-shadow:0 10px 36px rgba(0,0,0,.45)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.98rem;text-decoration:none;white-space:nowrap}
+  .brand .dot{width:26px;height:26px;border-radius:8px;flex:none;
+    background:radial-gradient(circle at 32% 30%,#c3f4fa,var(--accent) 55%,#0a3f4a);
+    box-shadow:0 0 14px rgba(110,231,243,.55)}
+  .navlinks{display:flex;gap:4px;margin-left:auto}
+  .navlinks a{color:var(--dim);text-decoration:none;font-size:.9rem;font-weight:500;padding:7px 12px;border-radius:9px;transition:.18s}
+  .navlinks a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .nav-cta{background:#fff;color:#0b0f17;font-weight:700;font-size:.9rem;text-decoration:none;
+    padding:9px 18px;border-radius:11px;white-space:nowrap;transition:.18s;box-shadow:0 4px 18px rgba(255,255,255,.14)}
+  .nav-cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  @media(max-width:760px){.navlinks{display:none}}
+
+  /* ── hero (centered, avatar on top) ── */
+  header{position:relative;padding:130px 0 90px;text-align:center;background:
+    radial-gradient(ellipse 80% 55% at 50% -5%,rgba(110,231,243,.07),transparent 60%)}
+  .avatar-ring{position:relative;width:min(300px,70vw);margin:0 auto}
+  .avatar-ring::before{content:"";position:absolute;inset:-6%;border-radius:50%;
+    border:1px solid rgba(110,231,243,.25);
+    box-shadow:0 0 60px rgba(59,130,246,.25),inset 0 0 60px rgba(59,130,246,.12);
+    animation:ringspin 16s linear infinite}
+  .avatar-ring::after{content:"";position:absolute;inset:-6%;border-radius:50%;
+    border-top:2px solid rgba(110,231,243,.7);border-left:2px solid transparent;
+    border-right:2px solid transparent;border-bottom:2px solid transparent;
+    filter:drop-shadow(0 0 8px rgba(110,231,243,.8));animation:ringspin 6s linear infinite}
+  @keyframes ringspin{to{transform:rotate(360deg)}}
+  .avatar-ring img{width:100%;height:auto;display:block;position:relative;z-index:1;
+    animation:breathe 5s ease-in-out infinite;
+    -webkit-mask-image:linear-gradient(#000 72%,transparent 98%);
+    mask-image:linear-gradient(#000 72%,transparent 98%);
+    filter:drop-shadow(0 0 34px rgba(59,130,246,.45))}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  @media (prefers-reduced-motion:reduce){.avatar-ring::before,.avatar-ring::after,.avatar-ring img{animation:none}}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);border:1px solid var(--accent-line);
+    color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    padding:8px 18px;border-radius:999px;margin-top:6px}
+  .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 8px var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .badges{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .badges span{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--dim);
+    font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:7px 14px;border-radius:999px}
+  h1{font-size:clamp(2.4rem,6vw,4.1rem);font-weight:900;letter-spacing:-.035em;line-height:1.08;margin:26px auto 0;max-width:900px}
+  h1 .acc{background:linear-gradient(100deg,#6ee7f3,#38bdf8 55%,#f9a046);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:clamp(1rem,2vw,1.16rem);max-width:640px;margin:22px auto 0;font-weight:400}
+  .heroctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px;justify-content:center}
+  .btn{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:1rem;text-decoration:none;
+    padding:14px 28px;border-radius:13px;transition:.18s}
+  .btn.primary{background:#fff;color:#0b0f17;box-shadow:0 8px 30px rgba(255,255,255,.15)}
+  .btn.primary:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:#3a3a42;transform:translateY(-2px)}
+  .hero-note{margin-top:26px;color:var(--dim2);font-size:.88rem}
+  .hero-note b{color:var(--dim);font-weight:600}
+
+  /* meet section — words light up on scroll */
+  .meettxt{max-width:880px;margin:26px auto 0;text-align:center;
+    font-size:clamp(1.5rem,3.6vw,2.5rem);font-weight:700;line-height:1.4;letter-spacing:-.02em}
+  .meettxt .w{color:rgba(255,255,255,.14);transition:color .3s ease,text-shadow .3s ease}
+  .meettxt .w.lit{color:#fff}
+  .meettxt .w.hot{text-shadow:0 0 22px rgba(255,255,255,.55)}
+  .meettxt em{font-style:normal}
+  .meettxt em .w.lit{color:var(--accent);text-shadow:0 0 18px rgba(110,231,243,.45)}
+
+  /* AVNI console — embedded live dashboard (chat + feature map) */
+  .corewrap{max-width:1380px;margin:30px auto 0;padding:0 14px;position:relative;z-index:1;overflow-x:auto;scrollbar-width:thin}
+  .corewrap iframe{width:100%;min-width:1100px;height:780px;border:1px solid var(--line);border-radius:18px;display:block;
+    background:#06121a;box-shadow:0 40px 110px rgba(0,0,0,.6),0 0 60px rgba(56,214,240,.06)}
+  @media(max-width:980px){.corewrap iframe{height:640px}}
+
+  /* ── sections ── */
+  section{padding:96px 0;position:relative}
+  .label{display:block;text-align:center;color:var(--accent);font-size:.78rem;font-weight:800;
+    letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px}
+  h2{font-size:clamp(1.8rem,4.4vw,2.9rem);font-weight:800;letter-spacing:-.025em;text-align:center;line-height:1.12}
+  h2 .acc2{color:var(--accent)}
+  .sect-sub{color:var(--dim);text-align:center;max-width:580px;margin:16px auto 0}
+
+  /* features: alternating image / text rows */
+  .grid.feat-alt{display:flex;flex-direction:column;gap:140px;margin-top:90px}
+  .feat-alt .card{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;
+    background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none;text-align:left}
+  .feat-alt .fimg{aspect-ratio:16/11;border-radius:16px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#16182a,#0b0c16)}
+  .feat-alt .fimg img{width:100%;height:100%;object-fit:cover;
+    background:linear-gradient(160deg,#16182a,#0b0c16)}
+  .feat-alt .eyebrow{font-size:13px;letter-spacing:.35em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:18px;font-weight:500}
+  .feat-alt .ftxt h3{font-size:clamp(30px,3.4vw,48px);line-height:1.08;font-weight:600;
+    letter-spacing:-.02em;margin:0 0 20px;color:#fff}
+  .feat-alt .ftxt p{font-size:17px;line-height:1.7;color:rgba(255,255,255,.62);max-width:520px}
+  .feat-alt .card:nth-child(even) .fimg{order:2}
+  @media(max-width:800px){
+    .grid.feat-alt{gap:80px}
+    .feat-alt .card{grid-template-columns:1fr;gap:28px}
+    .feat-alt .card:nth-child(even) .fimg{order:0}
+  }
+  /* feature image animation */
+  @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+  @keyframes kb{0%,100%{transform:scale(1.05) translate(0,0)}50%{transform:scale(1.18) translate(-2%,-2%)}}
+  @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -14px}}
+  @keyframes spinb{to{--ang:360deg}}
+  @keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+  .feat-alt .fimg{position:relative;border:0;padding:1.5px;
+    background:conic-gradient(from var(--ang),#6ee7f3,#7c5cff,#c084fc,#6ee7f3);
+    box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(124,92,255,.12);
+    animation:floaty 6s ease-in-out infinite, spinb 6s linear infinite}
+  .feat-alt .card:nth-child(even) .fimg{animation-delay:-3s,0s}
+  .feat-alt .fimg::before{content:"";position:absolute;inset:0;border-radius:16px;background:inherit;
+    filter:blur(18px);opacity:.45;z-index:-1}
+  .feat-alt .fimg img{border-radius:15px;animation:kb 18s ease-in-out infinite;transition:filter .4s}
+  .feat-alt .fimg::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-60%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);
+    transform:skewX(-20deg);animation:shine 5s ease-in-out infinite;pointer-events:none}
+  .feat-alt .card:hover .fimg img{filter:brightness(1.15) saturate(1.2)}
+  @media (prefers-reduced-motion:reduce){
+    .feat-alt .fimg,.feat-alt .fimg img,.feat-alt .fimg::after{animation:none}
+  }
+
+  /* split showcase rows (voice / mobile) */
+  .vsplit{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;margin-top:30px;text-align:left}
+  .vsplit .eyebrow{font-size:13px;letter-spacing:.35em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;font-weight:500}
+  .vsplit h3{font-size:clamp(28px,3.4vw,46px);line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-bottom:18px}
+  .vsplit h3 .acc2{color:var(--accent)}
+  .vsplit p{color:rgba(255,255,255,.62);font-size:17px;max-width:520px}
+  @media(max-width:860px){.vsplit{grid-template-columns:1fr;gap:30px}}
+
+  /* chat / terminal mock cards */
+  .mockcard{background:#0b0d12;border:1px solid #23293a;border-radius:16px;padding:20px;
+    font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:.86rem;line-height:1.9;
+    box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 50px rgba(110,231,243,.05)}
+  .mockcard .you{color:var(--accent);font-weight:700}
+  .mockcard .sys{color:var(--dim2)}
+  .mockcard .ai{color:#d6d6de}
+  .mockcard .ai b{color:#fff}
+  .mockcard .ok{color:#4ade80}
+
+  /* install command rows */
+  .cmds{max-width:820px;margin:48px auto 0;display:grid;gap:18px}
+  .cmdrow{background:var(--bg2);border:1px solid var(--line);border-radius:15px;overflow:hidden;text-align:left}
+  .cmdrow .oslbl{display:block;padding:11px 18px 0;color:var(--accent);font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+  .cmdrow .body{display:flex;align-items:center;gap:14px;padding:12px 18px 16px}
+  .cmdrow code{flex:1;font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:.88rem;color:#bdeef5;
     overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-  .cmd button{background:var(--accent);color:#06281f;border:none;border-radius:8px;
-    padding:8px 16px;font-weight:600;cursor:pointer;flex-shrink:0}
-  .cmd button:active{transform:scale(.96)}
-  .note{color:var(--dim);font-size:.85rem;margin-top:10px}
-  .note a{color:var(--accent);text-decoration:none}
-  section{padding:56px 0}
-  h2{font-size:1.6rem;margin-bottom:28px;text-align:center}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
-    backdrop-filter:blur(8px);transition:border-color .2s}
-  .card:hover{border-color:rgba(94,234,212,.4)}
-  .card .ico{font-size:1.6rem}
-  .card h3{font-size:1.05rem;margin:10px 0 6px}
-  .card p{color:var(--dim);font-size:.92rem}
-  .say{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-  .say span{background:var(--panel);border:1px solid var(--line);border-radius:999px;
-    padding:9px 18px;font-size:.92rem;color:#c9d2e2}
-  .say span::before{content:"“ ";color:var(--accent)}
-  .say span::after{content:" ”";color:var(--accent)}
-  .cta{text-align:center;padding:72px 0 40px}
-  .cta a.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));
-    color:#071018;font-weight:700;padding:14px 34px;border-radius:12px;text-decoration:none;font-size:1.05rem}
-  footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--dim);font-size:.85rem}
+  .cmdrow code::before{content:"$ ";color:var(--accent);font-weight:700}
+  .copybtn{background:var(--accent);color:#06333b;border:none;border-radius:9px;font-family:inherit;
+    padding:9px 18px;font-weight:700;font-size:.88rem;cursor:pointer;flex-shrink:0;transition:.15s}
+  .copybtn:hover{filter:brightness(1.1)}
+  .copybtn:active{transform:scale(.95)}
+  .term-note{text-align:center;color:var(--dim2);font-size:.86rem;margin-top:20px}
+  .term-note a{color:var(--accent);text-decoration:none;font-weight:600}
+
+  /* FAQ */
+  .faq{max-width:680px;margin:44px auto 0;display:grid;gap:12px;text-align:left}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 20px;transition:.2s}
+  .faq details[open]{border-color:var(--accent-line)}
+  .faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
+    gap:14px;padding:17px 0;font-weight:600;font-size:.98rem}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";color:var(--accent);font-size:1.3rem;font-weight:400;transition:.2s;flex:none}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq .ans{color:var(--dim);font-size:.92rem;padding:0 0 18px}
+
+  /* final CTA */
+  .cta-band{margin:10px 0 90px;text-align:center;background:
+    radial-gradient(ellipse 60% 90% at 50% 110%,rgba(110,231,243,.10),transparent 65%);
+    border:1px solid var(--line);border-radius:28px;padding:84px 28px}
+  .cta-band h2{font-size:clamp(2rem,5.4vw,3.4rem)}
+  .cta-band .sub{margin-bottom:34px}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 40px;text-align:center;color:var(--dim2);font-size:.86rem}
   footer a{color:var(--accent);text-decoration:none}
+  footer .heart{color:var(--accent)}
+
+  /* reveal on scroll */
+  .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+  .rv.in{opacity:1;transform:none}
 </style>
 </head>
 <body>
-<div class="glow a"></div><div class="glow b"></div>
-<div class="wrap">
+<canvas id="stars"></canvas><div class="nebula"></div>
+
+<nav>
+  <a class="brand" href="#"><span class="dot"></span>AI Operating Assistant</a>
+  <div class="navlinks">
+    <a href="#features">Features</a>
+    <a href="#voice">Voice</a>
+    <a href="#mobile">Mobile</a>
+    <a href="#install">Install</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a class="nav-cta" href="#install">Get Started</a>
+</nav>
 
 <header>
-  <div class="orb"></div>
-  <h1>A voice-first AI that <em>runs your computer</em></h1>
-  <p class="sub">It hears, sees, speaks and operates your machine — opens apps, runs commands,
-  builds real projects, researches the web, and takes orders from your phone.
-  Open source. Free. It answers only to <strong>your</strong> voice.</p>
-
-  <div class="install">
-    <div class="tabs">
-      <button class="on" id="tab-nix" onclick="pick('nix')">Linux / macOS</button>
-      <button id="tab-win" onclick="pick('win')">Windows</button>
+  <div class="wrap">
+    <div class="avatar-ring">
+      <img id="aiface" src="assets/face.webp" alt="AI Assistant avatar" width="665" height="714">
     </div>
-    <div class="cmd">
-      <code id="cmdtext">curl -fsSL https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.sh | bash</code>
-      <button onclick="copyCmd(this)">Copy</button>
+    <span class="pill">Online · Listening</span>
+    <div class="badges">
+      <span>Voice-first</span><span>Open source</span><span>Linux / Windows / macOS</span>
     </div>
-    <p class="note">One line — the installer handles everything. You'll need a free
-      <a href="https://aistudio.google.com" target="_blank" rel="noopener">Gemini API key</a> on first launch.
-      Your keys, memory and voiceprint never leave your machine.</p>
+    <h1>It doesn't just answer.<br><span class="acc">It runs your computer.</span></h1>
+    <p class="sub">A real-time voice assistant that hears, sees, speaks and operates your PC
+    — opens apps, runs commands, builds full-stack projects and answers
+    only to <b>your</b> voice.</p>
+    <div class="heroctas">
+      <a class="btn primary" href="#install">⬇ Install in one line</a>
+      <a class="btn ghost" href="https://github.com/Shanu-Git2002/Ai-operating-assistant" target="_blank" rel="noopener">★ View on GitHub</a>
+    </div>
+    <p class="hero-note">Built on the Gemini Live API · by <b>Shanu Kumari</b></p>
   </div>
 </header>
 
-<section>
-  <h2>What it can do</h2>
-  <div class="grid">
-    <div class="card"><div class="ico">🧠</div><h3>Memory & soul</h3>
-      <p>Remembers your preferences, past conversations and how you like to be answered — and uses it every session.</p></div>
-    <div class="card"><div class="ico">🤖</div><h3>Multi-agent system</h3>
-      <p>Simple commands run instantly; multi-step work goes to a Dev, Research, System or Task agent that works in the background and reports back.</p></div>
-    <div class="card"><div class="ico">💻</div><h3>Developer agent</h3>
-      <p>Builds, runs, debugs and stops real projects — Python, React, Node, MongoDB, full-stack MERN — verified and auto-fixed.</p></div>
-    <div class="card"><div class="ico">🔒</div><h3>Voice lock</h3>
-      <p>Local speaker verification: only the enrolled owner's voice gets through. Everyone else hears "Sorry, you are not my owner."</p></div>
-    <div class="card"><div class="ico">📱</div><h3>Phone remote</h3>
-      <p>Scan a QR code and control your PC from your phone — commands, voice, live status, agent tasks.</p></div>
-    <div class="card"><div class="ico">🖥️</div><h3>System control</h3>
-      <p>Apps, files, terminal commands, CPU/RAM monitoring. Destructive actions always wait for an on-screen confirm.</p></div>
-    <div class="card"><div class="ico">🌐</div><h3>World monitor</h3>
-      <p>News, real weather forecasts, AI/tech updates and alerts for severe weather or major breaking news.</p></div>
-    <div class="card"><div class="ico">🎨</div><h3>Glass HUD</h3>
-      <p>Animated avatar, live system cards, agent status, activity timeline, quick actions — no GPU needed.</p></div>
+<section id="meet" style="padding:70px 0 30px">
+  <div class="wrap">
+    <span class="label">Meet your assistant</span>
+    <p class="meettxt" id="meettxt">
+      It doesn't wait in a browser tab. It <em>lives in your computer</em> —
+      it hears you, sees your screen, remembers how you like things,
+      and <em>gets work done</em> while you just keep talking.
+    </p>
   </div>
 </section>
 
-<section>
-  <h2>Things to say</h2>
-  <div class="say">
-    <span>Open YouTube in Chrome</span>
-    <span>Build a MERN notes app with login</span>
-    <span>What's using my RAM?</span>
-    <span>Compare the top 3 phones under 30,000</span>
-    <span>Give me today's briefing</span>
-    <span>What did we talk about last time?</span>
+<section id="core" style="padding:40px 0 10px">
+  <div class="corewrap rv">
+    <iframe src="avni/index.html" title="AVNI live console — chat, feature map, system monitor" loading="lazy"></iframe>
   </div>
 </section>
 
-<div class="cta">
-  <a class="btn" href="https://github.com/Shanu-Git2002/Ai-operating-assistant" target="_blank" rel="noopener">View on GitHub ★</a>
-  <p class="note" style="margin-top:14px">Works on Linux, Windows and macOS · Python 3.11+</p>
+<section id="features" style="padding-top:40px">
+  <div class="wrap">
+    <span class="label rv">Meet the mind you talk to</span>
+    <h2 class="rv">One assistant. <span class="acc2">Nine superpowers.</span></h2>
+    <p class="sect-sub rv">Simple commands run instantly. Multi-step work goes to background agents that report back when it's done.</p>
+    <div class="grid feat-alt">
+      <div class="card rv">
+        <div class="fimg"><img src="https://images.unsplash.com/photo-1744324480866-1794a1bf193c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" alt="Memory / Soul" loading="lazy"></div>
+        <div class="ftxt"><div class="eyebrow">Feature 01</div><h3>Memory / Soul</h3>
+        <p>Remembers your preferences, past conversations and how you like to be answered — and uses it every session.</p></div>
+      </div>
+      <div class="card rv">
+        <div class="fimg"><img src="https://images.unsplash.com/photo-1760931969401-9bd6ee902798?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" alt="Multi-agent system" loading="lazy"></div>
+        <div class="ftxt"><div class="eyebrow">Feature 02</div><h3>Multi-agent system</h3>
+        <p>Dev, Research, System and Task agents handle complex work in the background while you keep talking.</p></div>
+      </div>
+      <div class="card rv">
+        <div class="fimg"><img src="https://images.unsplash.com/photo-1648244199714-dad43bfd921a?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" alt="Developer agent" loading="lazy"></div>
+        <div class="ftxt"><div class="eyebrow">Feature 03</div><h3>Developer agent</h3>
+        <p>Builds, runs, debugs and stops real projects — Python, React, Node, MongoDB, full MERN — verified and auto-fixed.</p></div>
+      </div>
+      <div class="card rv">
+        <div class="fimg"><img src="https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" alt="System control" loading="lazy"></div>
+        <div class="ftxt"><div class="eyebrow">Feature 04</div><h3>System control</h3>
+        <p>Apps, files, terminal commands, CPU/RAM monitoring. Destructive actions always wait for your on-screen CONFIRM.</p></div>
+      </div>
+      <div class="card rv">
+        <div class="fimg"><img src="https://images.unsplash.com/photo-1634176866089-b633f4aec882?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" alt="World monitor" loading="lazy"></div>
+        <div class="ftxt"><div class="eyebrow">Feature 05</div><h3>World monitor</h3>
+        <p>News, real weather forecasts, AI/tech updates and alerts for severe weather or major breaking news.</p></div>
+      </div>
+      <div class="card rv">
+        <div class="fimg"><img src="https://images.unsplash.com/photo-1557690267-fad2f168bb95?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" alt="Mobile remote" loading="lazy"></div>
+        <div class="ftxt"><div class="eyebrow">Feature 06</div><h3>Mobile remote</h3>
+        <p>Command your PC from your phone — voice, live status, agent tasks, project control. Works from anywhere.</p></div>
+      </div>
+      <div class="card rv">
+        <div class="fimg"><img src="https://images.unsplash.com/photo-1585079374502-415f8516dcc3?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" alt="Voice lock" loading="lazy"></div>
+        <div class="ftxt"><div class="eyebrow">Feature 07</div><h3>Voice lock</h3>
+        <p>Speaker verification. Anyone else hears: “Sorry, you are not my owner.”</p></div>
+      </div>
+      <div class="card rv">
+        <div class="fimg"><img src="https://images.unsplash.com/photo-1787105577115-a42207979fcb?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" alt="Glass HUD" loading="lazy"></div>
+        <div class="ftxt"><div class="eyebrow">Feature 08</div><h3>Glass HUD</h3>
+        <p>Animated avatar, live system cards, agent status, activity timeline and quick actions — no GPU needed.</p></div>
+      </div>
+      <div class="card rv">
+        <div class="fimg"><img src="https://images.unsplash.com/photo-1666875753105-c63a6f3bdc86?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" alt="Work briefing" loading="lazy"></div>
+        <div class="ftxt"><div class="eyebrow">Feature 09</div><h3>Work briefing</h3>
+        <p>Ask “what needs my attention?” — it reads your Gmail/Slack/Jira/GitHub items with priorities, by voice.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="voice">
+  <div class="wrap">
+    <div class="vsplit">
+      <div class="rv">
+        <div class="eyebrow">Native voice, zero lag</div>
+        <h3>Just speak.<br><span class="acc2">From anywhere.</span></h3>
+        <p>Built on the Gemini Live API for native, low-latency conversation. No wake-word fumbling,
+        no robotic pauses — it hears you, sees your screen, and acts.</p>
+      </div>
+      <div class="mockcard rv">
+        <div><span class="you">You ▸</span> open my react project and start the dev server</div>
+        <div class="sys">› Dev agent: project found · npm run dev · HealthCheck <span class="ok">OK</span></div>
+        <div class="ai"><b>Assistant ▸</b> Server is live on port 5173. Build is clean.</div>
+        <div style="margin-top:10px"><span class="you">You ▸</span> kal weather kaisa rahega?</div>
+        <div class="ai"><b>Assistant ▸</b> Kal halki baarish, 24°C. Umbrella le lena. ☂️</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mobile" style="padding-top:30px">
+  <div class="wrap">
+    <div class="vsplit">
+      <div class="mockcard rv">
+        <div class="sys">📱 Mobile Request — connected to PC</div>
+        <div style="margin-top:8px"><span class="you">You ▸</span> “Start my portfolio project”</div>
+        <div class="sys">› Task started · CPU 34% · RAM 6.1 GB</div>
+        <div class="ai"><b>▶ Running.</b> I'll ping you when the build finishes.</div>
+      </div>
+      <div class="rv">
+        <div class="eyebrow">From PC, in your pocket</div>
+        <h3>Not at your desk?<br><span class="acc2">Doesn't matter.</span></h3>
+        <p>Send commands by text or voice from your phone, watch live PC status, start or cancel
+        agent tasks — from the next room or the next city.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <span class="label rv">Install in one line</span>
+    <h2 class="rv">Your desktop is ready. <span class="acc2">Are you?</span></h2>
+    <p class="sect-sub rv">The installer checks Python, sets up an isolated environment and gives you a
+    launcher. Type <b>assistant</b> and start talking.</p>
+    <div class="cmds rv">
+      <div class="cmdrow">
+        <span class="oslbl">Linux / macOS</span>
+        <div class="body">
+          <code id="cmd-nix">curl -fsSL https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.sh | bash</code>
+          <button class="copybtn" onclick="copyCmd(this,'cmd-nix')">Copy</button>
+        </div>
+      </div>
+      <div class="cmdrow">
+        <span class="oslbl">Windows (PowerShell)</span>
+        <div class="body">
+          <code id="cmd-win">irm https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.ps1 | iex</code>
+          <button class="copybtn" onclick="copyCmd(this,'cmd-win')">Copy</button>
+        </div>
+      </div>
+    </div>
+    <p class="term-note">You'll need a free <a href="https://aistudio.google.com" target="_blank" rel="noopener">Gemini API key</a> on first launch — that's it.</p>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:30px">
+  <div class="wrap">
+    <span class="label rv">Common questions</span>
+    <h2 class="rv">Everything you'd ask.</h2>
+    <div class="faq rv">
+      <details>
+        <summary>Is it free?</summary>
+        <div class="ans">Yes — free and open source under CC BY-NC 4.0 (free for personal, non-commercial use).
+        The only thing you need is a free Gemini API key.</div>
+      </details>
+      <details>
+        <summary>Which platforms does it support?</summary>
+        <div class="ans">Linux, Windows and macOS, with Python 3.11+. The one-line installer handles setup on all three.</div>
+      </details>
+      <details>
+        <summary>Can someone else control my PC with their voice?</summary>
+        <div class="ans">No. Voice lock does local speaker verification against your enrolled voiceprint —
+        anyone else hears “Sorry, you are not my owner.”</div>
+      </details>
+      <details>
+        <summary>Can it break my system?</summary>
+        <div class="ans">Destructive actions always stop and wait for your on-screen CONFIRM.
+        Everything runs locally and the code is open for you to inspect.</div>
+      </details>
+      <details>
+        <summary>Does it work in Hinglish?</summary>
+        <div class="ans">Haan, bilkul! It understands and replies in English, Hindi and Hinglish — whatever you speak.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="cta-band rv">
+    <span class="label">Open source · CC BY-NC 4.0</span>
+    <h2>Stop typing.<br><span class="acc2">Start talking.</span></h2>
+    <p class="sub" style="margin-top:16px">One line to install. One word to launch. One voice — yours.</p>
+    <div class="heroctas" style="margin-top:30px">
+      <a class="btn primary" href="#install">⬇ Install now</a>
+      <a class="btn ghost" href="https://github.com/Shanu-Git2002/Ai-operating-assistant#readme" target="_blank" rel="noopener">Read the docs</a>
+    </div>
+  </div>
 </div>
 
 <footer>
-  Developed &amp; maintained by <strong>Shanu Kumari</strong> ·
-  based on <a href="https://github.com/FatihMakes/Mark-LV" target="_blank" rel="noopener">MARK LV</a> by FatihMakes ·
-  <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> — free for personal, non-commercial use
+  <div class="wrap">
+    Developed &amp; maintained with <span class="heart">♥</span> by <strong>Shanu Kumari</strong> ·
+    based on <a href="https://github.com/FatihMakes/Mark-LV" target="_blank" rel="noopener">MARK LV</a> by FatihMakes ·
+    <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> — free for personal, non-commercial use
+  </div>
 </footer>
 
-</div>
 <script>
-const CMDS = {
-  nix: "curl -fsSL https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.sh | bash",
-  win: "irm https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.ps1 | iex"
-};
-function pick(which){
-  document.getElementById("cmdtext").textContent = CMDS[which];
-  document.getElementById("tab-nix").classList.toggle("on", which==="nix");
-  document.getElementById("tab-win").classList.toggle("on", which==="win");
-}
-function copyCmd(btn){
-  navigator.clipboard.writeText(document.getElementById("cmdtext").textContent).then(()=>{
+function copyCmd(btn, id){
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{
     btn.textContent = "Copied!"; setTimeout(()=>btn.textContent="Copy", 1500);
   });
 }
+/* avatar blink — same frames the in-app chatbot uses */
+(function blink(){
+  const img = document.getElementById("aiface");
+  if (!img || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const open = "assets/face.webp", shut = "assets/face_blink.webp";
+  new Image().src = shut; // preload
+  (function loop(){
+    setTimeout(() => {
+      img.src = shut;
+      setTimeout(() => { img.src = open; loop(); }, 160);
+    }, 2800 + Math.random()*2600);
+  })();
+})();
+/* meet section — words light up as you scroll (Stonic-style) */
+(function meetLight(){
+  const el = document.getElementById("meettxt");
+  if (!el) return;
+  function wrap(node){
+    [...node.childNodes].forEach(ch => {
+      if (ch.nodeType === 3){
+        const frag = document.createDocumentFragment();
+        ch.textContent.split(/(\s+)/).forEach(tok => {
+          if (!tok) return;
+          if (/^\s+$/.test(tok)){ frag.append(tok); return; }
+          const s = document.createElement("span");
+          s.className = "w"; s.textContent = tok; frag.append(s);
+        });
+        ch.replaceWith(frag);
+      } else if (ch.nodeType === 1) wrap(ch);
+    });
+  }
+  wrap(el);
+  const words = [...el.querySelectorAll(".w")];
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches){
+    words.forEach(w => w.classList.add("lit")); return;
+  }
+  let ticking = false;
+  function update(){
+    ticking = false;
+    const r = el.getBoundingClientRect();
+    const start = innerHeight * .88, end = innerHeight * .38;
+    const p = Math.min(1, Math.max(0, (start - r.top) / (r.height + start - end)));
+    const lit = Math.round(p * words.length);
+    words.forEach((w, i) => {
+      w.classList.toggle("lit", i < lit);
+      w.classList.toggle("hot", i >= lit - 3 && i < lit); // glowing edge
+    });
+  }
+  addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
+  addEventListener("resize", update);
+  update();
+})();
+(function stars(){
+  const c = document.getElementById("stars"), x = c.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let S = [];
+  function seed(){
+    c.width = innerWidth; c.height = innerHeight;
+    const n = Math.floor(c.width * c.height / 9000);
+    S = Array.from({length:n}, () => ({
+      px: Math.random()*c.width, py: Math.random()*c.height,
+      r: Math.random()*1.3 + .2,
+      a: Math.random()*.55 + .1,
+      tw: Math.random()*2 + .6,
+      ph: Math.random()*6.28,
+      vy: Math.random()*6 + 2,
+      col: Math.random() < .12 ? "#9be9ff" : "#cfe6ff"
+    }));
+  }
+  let last = 0;
+  function frame(t){
+    const dt = Math.min((t - last)/1000, .05); last = t;
+    x.clearRect(0,0,c.width,c.height);
+    for (const s of S){
+      if (!still){
+        s.py -= s.vy*dt;
+        if (s.py < -2){ s.py = c.height + 2; s.px = Math.random()*c.width; }
+      }
+      const tws = still ? 1 : .55 + .45*Math.sin(t/1000*s.tw + s.ph);
+      x.globalAlpha = s.a * tws;
+      x.fillStyle = s.col;
+      x.beginPath(); x.arc(s.px, s.py, s.r, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1;
+    if (!still) requestAnimationFrame(frame);
+  }
+  seed(); requestAnimationFrame(frame);
+  addEventListener("resize", () => { seed(); if (still) requestAnimationFrame(frame); });
+})();
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+}), { threshold: .12 });
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
 </script>
 </body>
 </html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Work Assistant</title>
+<style>
+  :root{--bg:#0b0e14;--panel:#131824;--line:#232b3b;--text:#e6ebf4;--dim:#8b95a8;
+        --acc:#5eead4;--warn:#fbbf24;--bad:#f87171;--ok:#34d399}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif;line-height:1.5}
+  .wrap{max-width:860px;margin:0 auto;padding:20px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  h1{font-size:1.25rem}
+  #healthline{font-family:ui-monospace,monospace;font-size:.8rem;color:var(--dim);
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:10px 0 16px}
+  nav{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  nav button,select{background:var(--panel);color:var(--dim);border:1px solid var(--line);
+    border-radius:8px;padding:7px 16px;cursor:pointer;font-size:.9rem}
+  nav button.on{color:var(--text);border-color:var(--acc)}
+  select{color:var(--text)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin-bottom:10px}
+  .row1{display:flex;gap:10px;align-items:baseline}
+  .prio{font-weight:700;font-size:.85rem;min-width:38px;text-align:center;border-radius:7px;padding:2px 6px}
+  .p-hi{background:#7f1d1d;color:#fecaca}.p-md{background:#78350f;color:#fde68a}.p-lo{background:#1e3a5f;color:#bfdbfe}
+  .src{font-size:.75rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+  .title a{color:var(--text);text-decoration:none}
+  .title a:hover{color:var(--acc)}
+  .meta{color:var(--dim);font-size:.82rem;margin-top:2px}
+  .next{color:var(--acc);font-size:.85rem;margin-top:6px}
+  .btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .btns button{background:transparent;border:1px solid var(--line);color:var(--dim);
+    border-radius:7px;padding:4px 10px;cursor:pointer;font-size:.8rem}
+  .btns button:hover{color:var(--text);border-color:var(--acc)}
+  .empty{color:var(--dim);text-align:center;padding:40px 0}
+  .mk{border-left:3px solid var(--bad);padding-left:12px}
+  .pattern{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+  .hrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .d-ok{background:var(--ok)}.d-warn{background:var(--warn)}.d-login{background:var(--bad)}.d-down{background:var(--bad)}
+  #ai{margin:4px 0 14px}
+  #ai button{background:transparent;border:1px solid var(--line);color:var(--acc);border-radius:8px;padding:6px 14px;cursor:pointer}
+  #aiout{white-space:pre-wrap;color:var(--dim);font-size:.88rem;margin-top:8px}
+  .statrow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 18px;text-align:center}
+  .stat b{font-size:1.4rem;display:block}
+  .stat span{color:var(--dim);font-size:.78rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧭 Work Assistant</h1>
+    <select id="role" onchange="render()">
+      <option value="all">All items</option>
+      <option value="developer">Developer view</option>
+      <option value="lead">Team-lead view</option>
+      <option value="pm">Project-manager view</option>
+    </select>
+  </header>
+  <div id="healthline">loading…</div>
+  <nav>
+    <button class="on" data-tab="inbox" onclick="tab('inbox',this)">Inbox</button>
+    <button data-tab="mistakes" onclick="tab('mistakes',this)">Mistakes</button>
+    <button data-tab="review" onclick="tab('review',this)">Weekly review</button>
+    <button data-tab="health" onclick="tab('health',this)">Health</button>
+  </nav>
+  <div id="ai" hidden>
+    <button onclick="aiSummary()">✨ AI summary of my inbox (on-device)</button>
+    <div id="aiout"></div>
+  </div>
+  <main id="main"><div class="empty">loading…</div></main>
+</div>
+
+<script>
+const ROLE_TYPES = {
+  all: null,
+  developer: ["review_request","mention","build_failure","alert","ticket","email"],
+  lead:      ["mention","review_request","ticket","email","channel_unread"],
+  pm:        ["ticket","mention","email","channel_unread"],
+};
+let state = {tab:"inbox", items:[], health:[], mistakes:[], review:null};
+
+async function j(url, opts){ const r = await fetch(url, opts); return r.json(); }
+
+async function load(){
+  try{
+    const d = await j("/api/items");
+    state.items = d.items; document.getElementById("healthline").textContent = "📡 " + d.health_line;
+  }catch(e){ document.getElementById("healthline").textContent = "⚠ server unreachable"; }
+  render();
+}
+
+function tab(name, btn){
+  state.tab = name;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b===btn));
+  render();
+}
+
+function esc(s){ const d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+function ageTxt(m){ return m<60? m+"m" : m<1440? Math.round(m/60)+"h" : Math.round(m/1440)+"d"; }
+
+async function render(){
+  const main = document.getElementById("main");
+  if(state.tab==="inbox"){
+    const allow = ROLE_TYPES[document.getElementById("role").value];
+    const items = state.items.filter(it=>!allow || allow.includes(it.type));
+    document.getElementById("ai").hidden = !(items.length && window.__aiReady);
+    if(!items.length){ main.innerHTML = '<div class="empty">Inbox clear ✨ — nothing needs you right now.</div>'; return; }
+    main.innerHTML = items.map(it=>`
+      <div class="card">
+        <div class="row1">
+          <span class="prio ${it.priority>=65?"p-hi":it.priority>=45?"p-md":"p-lo"}">${Math.round(it.priority)}</span>
+          <span class="src">${esc(it.source)} · ${esc(it.type.replace("_"," "))} · ${ageTxt(it.age_min)} old</span>
+        </div>
+        <div class="title">${it.url?`<a href="${esc(it.url)}" target="_blank" rel="noopener" onclick="mark(${it.id},'seen')">${esc(it.title)}</a>`:esc(it.title)}</div>
+        ${it.meta?`<div class="meta">${esc(it.meta)}</div>`:""}
+        <div class="next">→ ${esc(it.next_action)}</div>
+        <div class="btns">
+          <button onclick="mark(${it.id},'done')">✓ Done</button>
+          <button onclick="mark(${it.id},'important')">⭐ Important</button>
+          <button onclick="mark(${it.id},'not_important')">▽ Not important</button>
+          <button onclick="snooze(${it.id})">⏰ Snooze</button>
+          <button onclick="mark(${it.id},'dismiss')">✕ Dismiss</button>
+        </div>
+      </div>`).join("");
+  }
+  else if(state.tab==="mistakes"){
+    const d = await j("/api/mistakes?days=30"); state.mistakes = d.mistakes;
+    main.innerHTML = state.mistakes.length ? state.mistakes.map(m=>`
+      <div class="card mk">
+        <div class="row1"><span class="src">${esc(m.source)} · ${new Date(m.ts*1000).toLocaleString()}</span></div>
+        <div class="title"><b>${esc(m.kind.replace(/_/g," "))}</b> — ${esc(m.title)}</div>
+        <div class="meta">${esc(m.detail)}</div>
+      </div>`).join("")
+      : '<div class="empty">No mistakes logged in the last 30 days 🎉</div>';
+  }
+  else if(state.tab==="review"){
+    const r = await j("/api/review");
+    main.innerHTML = `
+      <div class="statrow">
+        <div class="stat"><b>${r.items_done}</b><span>done this week</span></div>
+        <div class="stat"><b>${r.total_mistakes}</b><span>mistakes this week</span></div>
+      </div>
+      ${r.patterns.map(p=>`<div class="pattern">💡 ${esc(p)}</div>`).join("")}`;
+  }
+  else if(state.tab==="health"){
+    const d = await j("/api/health");
+    main.innerHTML = (d.health.length? d.health.map(h=>`
+      <div class="hrow">
+        <span class="dot d-${esc(h.status)}"></span>
+        <b style="min-width:90px">${esc(h.source)}</b>
+        <span style="color:var(--dim)">${esc(h.status.toUpperCase())}${h.detail?" — "+esc(h.detail):""}</span>
+        <span style="margin-left:auto;color:var(--dim);font-size:.78rem">${new Date(h.ts*1000).toLocaleTimeString()}</span>
+      </div>`).join("")
+      : '<div class="empty">No adapter has reported yet. Open Gmail/Slack/Jira/GitHub in a tab with the extension on.</div>')
+      + `<p style="color:var(--dim);font-size:.82rem;margin-top:14px">
+         LOGIN = that site logged you out — open it and sign in. WARN = no report recently
+         (tab closed or extension off). All checks run locally.</p>`;
+  }
+}
+
+async function mark(id, m){ await j("/api/mark",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({item_id:id,mark:m})}); if(m!=="seen") load(); }
+async function snooze(id){
+  const h = parseFloat(prompt("Snooze for how many hours?", "3")||"0");
+  if(h>0){ await j("/api/mark",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({item_id:id,mark:"snooze",hours:h})}); load(); }
+}
+
+/* ── Chrome built-in AI (Gemini Nano) — optional, fully on-device ─────────── */
+async function detectAI(){
+  try{
+    if(typeof LanguageModel !== "undefined" && (await LanguageModel.availability?.()) !== "unavailable"){ window.__aiReady="lm"; }
+    else if(window.ai?.languageModel){ window.__aiReady="legacy"; }
+  }catch(e){}
+}
+async function aiSummary(){
+  const out = document.getElementById("aiout");
+  out.textContent = "thinking (on-device)…";
+  const top = state.items.slice(0,12).map(i=>`- [${i.source}/${i.type}] ${i.title}`).join("\n");
+  const prompt = "You are a work assistant. In 3 short bullet points, summarize what needs attention first and why:\n" + top;
+  try{
+    let s;
+    if(window.__aiReady==="lm"){ s = await LanguageModel.create(); }
+    else { s = await window.ai.languageModel.create(); }
+    out.textContent = await s.prompt(prompt);
+  }catch(e){ out.textContent = "On-device AI not available on this machine ("+e.message+"). Everything else works without it."; }
+}
+
+detectAI();
+load();
+setInterval(load, 60_000);
+</script>
+</body>
+</html>
