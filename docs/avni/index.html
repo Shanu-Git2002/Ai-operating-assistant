@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVNI — AI Operating Assistant</title>
+<meta name="claude:search" content="Dashboard for the AVNI AI Operating Assistant: system monitor, system info, AI core and agents on the left, activity log, file upload and command input on the right, and a live feature map in the centre where twelve feature cards connect by glowing wires to a panel. Dark teal sci-fi HUD style with a news strip below.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: AVNI desktop console. IDEA: the app's own HUD. PICTURE: live feature map in the centre.
+     COLOUR: deep teal-navy, cyan accent, green status. TYPE: Inter + JetBrains Mono. LAYOUT: 3 columns, header, footer hints. */
+  :root{--bg:#06121a;--card:#0a1a24;--card2:#0c2029;--line:#163543;--ink:#d8f1f3;--muted:#7d9fa8;--cyan:#38d6f0;--green:#3ee6a5;--red:#ff5a6e;--amber:#f0c040;--violet:#9b8cff}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+  .app{display:grid;grid-template-rows:68px 1fr 26px;height:100vh}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  h3{display:flex;align-items:center;gap:10px;font:700 15px/1 Inter,sans-serif;letter-spacing:.04em;color:var(--cyan);text-transform:uppercase}
+  h3 .ico{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:rgba(56,214,240,.12);border:1px solid rgba(56,214,240,.3);font-size:12px}
+  h3 small{margin-left:auto;font:600 11px/1 Inter,sans-serif;color:var(--muted);letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:12px;padding:16px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+  header{display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0a1d27,#071620)}
+  .logo{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#7fe9ff 19% 30%,#1ec3e6 31%);box-shadow:0 0 18px rgba(56,214,240,.6)}
+  header h1{font-size:20px;font-weight:700;letter-spacing:.01em}
+  header .by{color:var(--muted);font-size:12px;letter-spacing:.12em}
+  .hbtns{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .ib{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:#0b1f29;color:var(--cyan);display:grid;place-items:center;font-size:15px}
+  .online{display:flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid #1f6b52;background:rgba(62,230,165,.1);color:var(--green);font-weight:700;letter-spacing:.04em}
+  .clock{text-align:right;padding-left:16px;border-left:1px solid var(--line);margin-left:6px}
+  .clock b{display:block;font:700 21px/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+  .clock span{color:var(--muted);font-size:12px}
+</style>
+<header>
+  <div class="logo"></div>
+  <h1>AVNI — AI OPERATING ASSISTANT</h1>
+  <span class="by">/ BY SHANU KUMARI</span>
+  <div class="hbtns">
+    <span class="ib">⚙</span><span class="ib">⊞</span>
+    <span class="online"><i class="dot"></i>ONLINE</span>
+    <div class="clock"><b id="time">08:39:56</b><span id="date">Fri, 11 Dec 2026</span></div>
+  </div>
+</header>
+
+<style>
+  main{display:grid;grid-template-columns:262px minmax(0,1fr) 330px;gap:14px;padding:14px;min-height:0}
+  .side{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#1d4650 transparent}
+  .stat{display:grid;grid-template-columns:36px 1fr 52px;gap:10px;align-items:center;background:#0b1e28;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+  .stat .si{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:rgba(56,214,240,.1);color:var(--c);font-size:14px}
+  .stat em{font-style:normal;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+  .stat b{font-size:15px;font-variant-numeric:tabular-nums}
+  .bar{height:4px;border-radius:2px;background:#12303b;margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--c);border-radius:2px;transition:width .8s}
+  .spark{width:52px;height:30px}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:14px}
+  .kv span:first-child{color:#b9d4d8;display:flex;gap:10px;align-items:center}
+  .ok{color:var(--green);font-weight:700;display:flex;align-items:center;gap:7px}
+  .ok::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+  .agent{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .agent i{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:rgba(155,140,255,.15);color:var(--violet);font:700 11px/1 "JetBrains Mono",monospace;font-style:normal}
+  .agent small{display:block;color:var(--muted);font-size:11px}
+  .agent em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+</style>
+<main>
+  <aside class="side">
+    <section class="card">
+      <h3><span class="ico">∿</span>System Monitor</h3>
+      <div id="stats"></div>
+    </section>
+    <section class="card">
+      <h3><span class="ico">i</span>System Info</h3>
+      <div style="margin-top:10px">
+        <div class="kv"><span>⊞ OS</span><span>Ubuntu 24.10</span></div>
+        <div class="kv"><span>◷ Uptime</span><span id="uptime" class="mono" style="font-family:Inter;font-variant-numeric:tabular-nums">17:42:32</span></div>
+        <div class="kv"><span>⚙ Processes</span><span id="procs">342</span></div>
+        <div class="kv"><span>🌡 Temperature</span><span>39°C</span></div>
+        <div class="bar" style="--c:var(--cyan)"><i style="width:38%"></i></div>
+      </div>
+    </section>
+    <section class="card">
+      <h3><span class="ico">◎</span>AI Core</h3>
+      <div style="margin-top:8px">
+        <div class="kv"><span>Status</span><span class="ok">Active</span></div>
+        <div class="kv"><span>Voice Lock</span><span class="ok">Locked</span></div>
+        <div class="kv"><span>Security</span><span class="ok">Cleared</span></div>
+        <div class="kv"><span>Version</span><span class="ok" style="color:var(--cyan)">AI OA v1.0</span></div>
+      </div>
+    </section>
+    <section class="card">
+      <h3><span class="ico">✦</span>Agents</h3>
+      <div class="agent"><i>&lt;/&gt;</i><div><b>Dev Agent</b><small>idle</small></div><em>Idle</em></div>
+    </section>
+  </aside>
+
+<style>
+  .centre{display:grid;grid-template-rows:minmax(0,1fr) 216px;gap:14px;min-height:0}
+  .stagecard{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:14px 16px;min-height:0}
+  .top{display:flex;align-items:center;gap:12px}
+  .top .logo{width:44px;height:44px}
+  .top b{font-size:22px;letter-spacing:.02em}
+  .top small{display:block;color:var(--muted);font-size:12px;letter-spacing:.14em}
+  .badge{margin-left:auto;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#0b2330;color:var(--cyan);font-weight:700;font-size:13px}
+  .feature-frame{position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at center,#0b2a35 0,#071820 70%);border:1px solid #10303b;min-height:0}
+  .feature-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .modes button{height:46px;border-radius:10px;border:1px solid var(--line);background:#0a1c25;color:var(--ink);font:600 15px/1 Inter,sans-serif;cursor:pointer}
+  .modes button.on{border-color:var(--green);background:rgba(62,230,165,.1);color:var(--green);box-shadow:0 0 0 1px rgba(62,230,165,.35) inset}
+  .news{display:flex;flex-direction:column;min-height:0;padding:14px 16px}
+  .news .live{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(62,230,165,.1);color:var(--green);font-weight:700;font-size:13px}
+  .news ol{list-style:none;overflow:auto;margin-top:10px;scrollbar-width:thin;scrollbar-color:#1d4650 transparent}
+  .news li{display:grid;grid-template-columns:42px 1fr;padding:9px 0;border-bottom:1px solid var(--line)}
+  .news li b{color:var(--cyan);font-size:15px}
+  .news li a{color:var(--ink);text-decoration:none;font-size:14.5px}
+  .news li small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+  <div class="centre">
+    <section class="card stagecard">
+      <div class="top">
+        <div class="logo"></div>
+        <div><b>AVNI</b><small id="state">LISTENING…</small></div>
+        <span class="badge">AI OA ∿</span>
+      </div>
+      <!-- NEW: live feature map (same animation as avni-features.gif) -->
+      <div class="feature-frame">
+        <iframe src="features.html#embed" title="AVNI features" loading="eager"></iframe>
+      </div>
+      <div class="modes">
+        <button class="on" data-f="chat">💬 Chat</button>
+        <button data-f="voice">🎙 Voice</button>
+        <button data-f="files">📎 Files</button>
+        <button data-f="screen">🖥 Screen</button>
+      </div>
+    </section>
+    <section class="card news">
+      <h3><span class="ico" style="color:var(--red)">●</span>News — Top World News Today
+        <small><span class="live"><i class="dot"></i>Live</span><span id="newsTime">08:39:29</span></small></h3>
+      <ol>
+        <li><b>01</b><div><a>World Cup Tops Thai Google Searches in 2026 | THAI.NEWS</a><small>Google’s 2026 Year in Search puts the FIFA World Cup first in Thailand, Gemini second… thai.news</small></div></li>
+        <li><b>02</b><div><a>How a 600-year-old clue led to a secret underground world beneath one of Europe’s… [AccuWeather]</a><small>A trail of historical breadcrumbs under Hagia Sophia and Topkapi Palace led divers to uncover an… accuweather.com</small></div></li>
+        <li><b>03</b><div><a>You Decide: Is there any good news? [Kinston Free Press]</a><small>We’ve seen and heard a lot of bad news in the headlines recently… kinston.com</small></div></li>
+      </ol>
+    </section>
+  </div>
+
+<style>
+  .log{flex:1;min-height:180px;margin-top:12px;background:#071820;border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.5 "JetBrains Mono",ui-monospace,monospace;color:#c9e3e6;overflow:auto;scrollbar-width:thin;scrollbar-color:#1d4650 transparent}
+  .log span{color:#5f8a8e}
+  .drop{display:block;margin-top:12px;border:1.5px dashed #2a5e69;border-radius:10px;padding:18px 10px;text-align:center;font-size:13.5px;cursor:pointer}
+  .drop .up{font-size:26px;color:var(--cyan);line-height:1}
+  .drop small{display:block;color:var(--muted);font-size:11.5px}
+  .cmd{display:flex;gap:10px;margin-top:12px}
+  .cmd input{flex:1;height:44px;border-radius:9px;border:1px solid var(--line);background:#071820;color:var(--ink);padding:0 14px;font:15px Inter,sans-serif}
+  .cmd input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+  .cmd button{width:46px;border:0;border-radius:9px;background:#1fbf8a;color:#fff;font-size:17px;cursor:pointer}
+  .cbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .cbtns button{height:42px;border-radius:9px;font:700 12px/1 Inter,sans-serif;letter-spacing:.02em;cursor:pointer}
+  .int{border:1.5px solid var(--red);background:rgba(255,90,110,.1);color:var(--red)}
+  .mic{border:1.5px solid var(--green);background:rgba(62,230,165,.1);color:var(--green)}
+  .mic.off{border-color:var(--red);color:var(--red);background:rgba(255,90,110,.1)}
+</style>
+  <aside class="side">
+    <section class="card" style="display:flex;flex-direction:column;flex:1;min-height:300px">
+      <h3><span class="ico">≡</span>Activity Log<small>REAL-TIME <i class="dot" style="background:var(--muted)"></i></small></h3>
+      <div class="log" id="log"></div>
+    </section>
+    <section class="card">
+      <h3><span class="ico">⇪</span>File Upload<small>UPLOAD &amp; ANALYZE</small></h3>
+      <label class="drop"><div class="up">⤒</div>Drop file here or Click to Browse<small>Images · Video · Audio · PDF · Docs · Code · Data</small><input type="file" hidden id="file"></label>
+      <p id="fileMsg" style="margin-top:10px;font-size:13px;color:#b9d4d8">No file loaded — drop or click above to upload</p>
+    </section>
+    <section class="card">
+      <h3><span class="ico">›_</span>Command Input</h3>
+      <form class="cmd" id="cmdForm"><input id="cmd" placeholder="Type a command or question…" autocomplete="off"><button aria-label="Send">➤</button></form>
+      <div class="cbtns"><button class="int" id="intBtn">■ INTERRUPT [ESC]</button><button class="mic" id="micBtn">🎙 MICROPHONE ACTIVE</button></div>
+    </section>
+  </aside>
+</main>
+
+<style>
+  footer{display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:12px;color:#5f8a8e;border-top:1px solid var(--line)}
+  footer span:last-child{color:#3fa6c2}
+</style>
+<footer><span>[F4] Mute · [F11] Fullscreen · [ESC] Interrupt</span><span>AI Operating Assistant · by Shanu Kumari</span></footer>
+</div>
+
+<script>
+{
+const pad = n => String(n).padStart(2,'0');
+const hms = d => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+/* system monitor (sample values from the app screenshot; wire these to your backend) */
+const S = [
+  {k:'CPU',     ic:'▣', c:'#38d6f0', v:19,  max:100, fmt:v=>v+'%', note:'8 cores'},
+  {k:'Memory',  ic:'▤', c:'#9b8cff', v:5.6, max:7,   fmt:v=>v.toFixed(1)+' / 7 GB', note:''},
+  {k:'GPU',     ic:'◫', c:'#3ee6a5', v:0,   max:100, fmt:()=> 'N/A', note:'no GPU data'},
+  {k:'Network', ic:'⇅', c:'#3fb8ff', v:3,   max:60,  fmt:v=>'↓'+v+' KB/s', note:'↑46 KB/s'},
+  {k:'Disk',    ic:'▦', c:'#f0c040', v:36,  max:233, fmt:v=>v+' / 233 GB', note:'16%'},
+];
+S.forEach(s => s.hist = Array.from({length:20}, () => s.v));
+const spark = s => { const m = Math.max(...s.hist, 1) * 1.2;
+  const pts = s.hist.map((v,i) => `${(i/19*52).toFixed(1)},${(28 - v/m*24).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 52 30"><polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="1.5"/></svg>`; };
+function renderStats(){
+  document.getElementById('stats').innerHTML = S.map(s => {
+    const note = s.k==='Memory' ? Math.round(s.v/7*100)+'%' : s.note;
+    return `<div class="stat" style="--c:${s.c}"><span class="si">${s.ic}</span>
+      <div><em><span>${s.k}</span><span>${note}</span></em><b>${s.fmt(s.v)}</b><div class="bar"><i style="width:${Math.min(100,s.v/s.max*100)}%"></i></div></div>${spark(s)}</div>`;
+  }).join('');
+}
+
+let up = 17*3600 + 42*60 + 32, procs = 342;
+function tick(){
+  const d = new Date();
+  document.getElementById('time').textContent = hms(d);
+  document.getElementById('date').textContent = d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').replace(/^(\w+)/,'$1,');
+  up++; procs += Math.round((Math.random()-.5)*2);
+  document.getElementById('uptime').textContent = `${pad(Math.floor(up/3600))}:${pad(Math.floor(up/60)%60)}:${pad(up%60)}`;
+  document.getElementById('procs').textContent = procs;
+  S[0].v = Math.max(5, Math.min(70, S[0].v + Math.round((Math.random()-.5)*8)));
+  S[1].v = Math.max(4.8, Math.min(6.6, S[1].v + (Math.random()-.5)*.15));
+  S[3].v = Math.max(1, Math.min(55, S[3].v + Math.round((Math.random()-.45)*5)));
+  S.forEach(s => { s.hist.push(s.v); s.hist.shift(); });
+  renderStats();
+}
+renderStats(); tick(); setInterval(tick, 1000);
+
+/* activity log */
+const log = document.getElementById('log');
+function addLog(who, text){
+  const row = document.createElement('div');
+  row.innerHTML = `<span>[${hms(new Date())}]</span> `;
+  row.append(`${who}: ${text}`);
+  log.appendChild(row); log.scrollTop = log.scrollHeight;
+}
+addLog('SYS','AVNI online.');
+addLog('avni','Good morning Shanu! Fetching today’s top news for you.');
+addLog('You','Speak in English.');
+addLog('avni','I’ve switched to English for you, Shanu. What’s on your mind?');
+
+/* command input */
+document.getElementById('cmdForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = document.getElementById('cmd').value.trim(); if (!v) return;
+  addLog('You', v); document.getElementById('cmd').value = '';
+  setTimeout(() => addLog('avni','On it.'), 600);
+});
+document.getElementById('intBtn').addEventListener('click', () => addLog('SYS','Interrupted.'));
+const mic = document.getElementById('micBtn');
+mic.addEventListener('click', () => { const off = mic.classList.toggle('off');
+  mic.textContent = off ? '🎙 MICROPHONE MUTED' : '🎙 MICROPHONE ACTIVE';
+  document.getElementById('state').textContent = off ? 'MUTED' : 'LISTENING…'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') addLog('SYS','Interrupted.'); if (e.key === 'F4') { e.preventDefault(); mic.click(); } });
+
+/* file upload */
+document.getElementById('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  document.getElementById('fileMsg').textContent = `Loaded: ${f.name} (${Math.round(f.size/1024)} KB)`;
+  addLog('SYS', `File loaded: ${f.name}`);
+});
+
+/* mode buttons drive the feature map in the centre */
+const frame = document.querySelector('.feature-frame iframe');
+document.querySelectorAll('.modes button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.modes button').forEach(x => x.classList.toggle('on', x === b));
+  frame.contentWindow.postMessage({avni: b.dataset.f}, '*');
+}));
+addEventListener('message', e => { const id = e.data && e.data.avniActive; if (!id) return;
+  document.querySelectorAll('.modes button').forEach(x => x.classList.toggle('on', x.dataset.f === id)); });
+}
+</script>
+</body>
+</html>
