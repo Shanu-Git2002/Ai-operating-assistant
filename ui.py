@@ -145,6 +145,70 @@ class C:
     PURPLE    = "#8b5cf6"
 
 
+# Two looks share every token above plus these. "light" = glass, "dark" =
+# neon navy/cyan. Picked at start-up from config "ui_theme_name" (default dark).
+THEMES: dict[str, dict] = {
+    "light": dict(
+        OVERLAY="rgba(255, 255, 255, 252)", WARN_OVERLAY="rgba(255, 247, 237, 252)",
+        INPUT_BG="#f5f7fd", OK_BG="#ecfdf3", OK_BG_H="#dcfce7", OK_FG="#12924a", INFO_BG="#eef3ff",
+        HDR_BG="qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #13215a, stop:0.55 #1d3487, stop:1 #2a4fc4)",
+        HDR_BORDER="none", HDR_TEXT="#ffffff", HDR_SUB="#b9c6f2", HDR_DATE="#c9d4f7",
+        HDR_BTN_BG="rgba(255,255,255,0.10)", HDR_BTN_FG="#e4eaff", HDR_BTN_BORDER="rgba(255,255,255,0.22)",
+        HDR_BTN_HOVER="rgba(255,255,255,0.20)", HDR_BTN_CHECK_BG="#ffffff", HDR_BTN_CHECK_FG="#13215a",
+        HDR_SEP="rgba(255,255,255,0.25)",
+        CENTRAL_BG="qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #f3f0ff, stop:0.5 #eef1fa, stop:1 #e6eefc)",
+        TOOLTIP_BG="#ffffff", BTN_BG="#ffffff", DROP_HOVER="#f3f6ff",
+        CARD_BORDER="1px solid #e3e8f4", CARD_TITLE="#1d2742", GLOW=(40, 60, 130, 34),
+        BTN_ACTIVE="background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #ff7a8f, stop:1 #f0436a); color: #ffffff; border: none;",
+        BTN_SEND="background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #ff7a8f, stop:1 #f0436a); color: #ffffff; border: none;",
+        BTN_SEND_HOVER="background: #f0436a;",
+        BTN_DANGER="background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #ff6b81, stop:1 #f0436a); color: #ffffff; border: none;",
+        BTN_DANGER_HOVER="background: #f0436a;", BTN_DANGER_PRESSED="background: #d42f55;",
+        MIC_ON="background: #ecfdf3; color: #12924a; border: 1.5px solid #86e3ac;",
+        MIC_ON_HOVER="background: #dcfce7;",
+        MIC_OFF="background: #fff1f4; color: #f0436a; border: 1.5px solid #f0436a;",
+        NUM="#f0436a", PILL_BG_ALPHA="22",
+        STATES={"LISTENING": ("#0f8a43", "#dcfce7"), "THINKING": ("#b45309", "#fef3c7"),
+                "PROCESSING": ("#b45309", "#fef3c7"), "SPEAKING": ("#1d4ed8", "#dbeafe"),
+                "MUTED": ("#be123c", "#ffe4e6"), "SLEEPING": ("#475569", "#e2e8f0")},
+    ),
+    "dark": dict(
+        BG="#06121a", PANEL="#0a1a24", PANEL2="#0c2029", BORDER="#163543", BORDER_B="#1d4650",
+        BORDER_A="#10303b", PRI="#38d6f0", PRI_DIM="#1fa6bf", PRI_GHO="#0b2330", ACC="#ff5a6e",
+        ACC2="#f0c040", GREEN="#3ee6a5", GREEN_D="#1fbf8a", RED="#ff5a6e", MUTED_C="#ff5a6e",
+        TEXT="#d8f1f3", TEXT_DIM="#5f8a8e", TEXT_MED="#7d9fa8", WHITE="#ffffff", DARK="#071820",
+        BAR_BG="#12303b", NAVY="#071620", NAVY2="#0a1d27", PURPLE="#9b8cff",
+        OVERLAY="rgba(8, 20, 30, 250)", WARN_OVERLAY="rgba(30, 18, 6, 250)",
+        INPUT_BG="#071820", OK_BG="#0b2a1e", OK_BG_H="#0f3a28", OK_FG="#3ee6a5", INFO_BG="#0b2330",
+        HDR_BG="qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0a1d27, stop:0.6 #081a24, stop:1 #071620)",
+        HDR_BORDER="1px solid rgba(56,214,240,0.35)", HDR_TEXT="#d8f1f3", HDR_SUB="#7d9fa8", HDR_DATE="#a9c8c9",
+        HDR_BTN_BG="rgba(56,214,240,0.06)", HDR_BTN_FG="#38d6f0", HDR_BTN_BORDER="rgba(56,214,240,0.35)",
+        HDR_BTN_HOVER="rgba(56,214,240,0.16)", HDR_BTN_CHECK_BG="#38d6f0", HDR_BTN_CHECK_FG="#04121a",
+        HDR_SEP="rgba(56,214,240,0.25)",
+        CENTRAL_BG="qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #050e15, stop:0.5 #06121a, stop:1 #081620)",
+        TOOLTIP_BG="#0a1a24", BTN_BG="#0a1c25", DROP_HOVER="#0c2432",
+        CARD_BORDER="1px solid rgba(56,214,240,0.30)", CARD_TITLE="#38d6f0", GLOW=(56, 214, 240, 55),
+        BTN_ACTIVE="background: rgba(62,230,165,0.12); color: #3ee6a5; border: 1.5px solid #3ee6a5;",
+        BTN_SEND="background: #1fbf8a; color: #ffffff; border: 1px solid #3ee6a5;",
+        BTN_SEND_HOVER="background: #27d49b;",
+        BTN_DANGER="background: rgba(255,90,110,0.10); color: #ff8a97; border: 1.5px solid #ef4444;",
+        BTN_DANGER_HOVER="background: rgba(255,90,110,0.20);", BTN_DANGER_PRESSED="background: rgba(255,90,110,0.30);",
+        MIC_ON="background: rgba(62,230,165,0.10); color: #3ee6a5; border: 1.5px solid #3ee6a5;",
+        MIC_ON_HOVER="background: rgba(62,230,165,0.18);",
+        MIC_OFF="background: rgba(255,90,110,0.10); color: #ff8a97; border: 1.5px solid #ef4444;",
+        NUM="#3ee6a5", PILL_BG_ALPHA="26",
+        STATES={"LISTENING": ("#3ee6a5", "rgba(62,230,165,0.12)"), "THINKING": ("#f0c040", "rgba(251,191,36,0.12)"),
+                "PROCESSING": ("#f0c040", "rgba(251,191,36,0.12)"), "SPEAKING": ("#38d6f0", "rgba(56,214,240,0.12)"),
+                "MUTED": ("#ff8a97", "rgba(255,90,110,0.12)"), "SLEEPING": ("#94a3b8", "rgba(148,163,184,0.12)")},
+    ),
+}
+THEME = "dark" if str(_read_full_config().get("ui_theme_name", "dark")).lower() != "light" else "light"
+for _k, _v in THEMES["light"].items():          # light extras first (defaults)...
+    setattr(C, _k, _v)
+for _k, _v in THEMES[THEME].items():            # ...then the chosen theme on top
+    setattr(C, _k, _v)
+
+
 # Keys tied to the accent colour — status colours (ACC, GREEN, RED…) stay fixed
 _HUE_LINKED = (
     "BG", "PANEL", "PANEL2", "BORDER", "BORDER_B", "BORDER_A",
@@ -457,10 +521,20 @@ class HudCanvas(QWidget):
         # Which centrepiece to draw. Read once here and changed live by the
         # settings toggle; the avatar object is kept either way so switching
         # back is instant and costs no reload.
+        # The image hologram (assets/avatar, see core/image_avatar.py).
+        self._image_avatar = None
+        try:
+            from core.image_avatar import ImageAvatar, available
+            if available():
+                self._image_avatar = ImageAvatar()
+        except Exception as e:
+            print(f"[HUD] Image avatar unavailable: {e}")
         try:
             from memory.config_manager import get_hud_style
             self.hud_style = get_hud_style()
         except Exception:
+            self.hud_style = "holo"
+        if self.hud_style == "holo" and self._image_avatar is None:
             self.hud_style = "face"
         self._core_phase = 0.0
 
@@ -504,6 +578,8 @@ class HudCanvas(QWidget):
         try:
             if self._avatar is not None:
                 self._avatar.glance(dx, dy, hold)
+            if self._image_avatar is not None:
+                self._image_avatar.glance(dx, dy, hold)
         except Exception:
             pass
 
@@ -637,7 +713,10 @@ class HudCanvas(QWidget):
         # starts talking. Same lesson the head's sway taught.
         self._core_phase += min(0.10, max(0.0, dt))
 
-        if self._avatar is not None and self.hud_style == "face":
+        if self._image_avatar is not None and self.hud_style == "holo":
+            self._image_avatar.step(dt, amp, speaking=self.speaking, muted=self.muted,
+                                    state=self.state, v_open=v_open, v_level=v_level)
+        elif self._avatar is not None and self.hud_style == "face":
             self._avatar.step(dt, amp, speaking=self.speaking,
                               muted=self.muted, state=self.state,
                               v_open=v_open, v_wide=v_wide or 0.0,
@@ -870,6 +949,233 @@ class HudCanvas(QWidget):
             p.drawText(QRectF(cx - r, cy - fsz, r * 2, fsz * 2),
                        Qt.AlignmentFlag.AlignCenter, name)
 
+    # The wired feature map drawn either side of the head (dark theme). Mirrors
+    # the AVNI web console: every module card connects to the stage by an
+    # elbow wire that carries a travelling pulse; one module is lit at a time.
+    _FEATURES = (
+        ("VOICE", "Talk naturally, hands-free", "#38d6f0", "L", "01-voice", "🎙"),
+        ("CHAT", "Type when you can't talk", "#5ee0c1", "L", "14-chat", "💬"),
+        ("AI CORE", "Status, voice lock, version", "#3ee67f", "L", "02-wake-word", "◎"),
+        ("AGENTS", "Dev Agent & more", "#b28cff", "L", "17-agents", "✦"),
+        ("SYSTEM MONITOR", "CPU, memory, network, disk", "#3fb8ff", "L", "15-system-monitor", "∿"),
+        ("SYSTEM INFO", "OS, uptime, temperature", "#f0c040", "L", "16-system-info", "i"),
+        ("SCREEN", "Sees & controls your screen", "#38d6f0", "R", "06-screen-control", "🖥"),
+        ("FILE UPLOAD", "Images, PDF, docs, code", "#f0c040", "R", "07-files", "⇪"),
+        ("COMMAND INPUT", "Type any command", "#3ee67f", "R", "18-command-input", "›_"),
+        ("ACTIVITY LOG", "Everything it does, live", "#3fb8ff", "R", "19-activity-log", "≡"),
+        ("VISION", "Understands what it sees", "#b28cff", "R", "05-vision", "◉"),
+        ("SECURITY", "Interrupt, mute, runs locally", "#ff5a6e", "R", "10-privacy", "🔒"),
+    )
+
+    def _fm_active(self, t: float) -> int:
+        """The lit module: VOICE while the mic is live, a slow tour otherwise."""
+        if self.speaking or self.state == "LISTENING":
+            return 0
+        return int(t / 3.0) % len(self._FEATURES)
+
+    def _fm_panel_rect(self, W: int, band_t: float, band_b: float) -> QRectF:
+        """The centre panel between the two card columns, near 16:11."""
+        card_w = min(200.0, max(160.0, W * 0.16))
+        x0 = 14 + card_w + 92          # long elbow wires, as on the web page
+        x1 = W - 14 - card_w - 92
+        avail_w = max(220.0, x1 - x0)
+        avail_h = max(160.0, band_b - band_t - 8)
+        ph = min(avail_h, avail_w * 11 / 16)
+        pw = min(avail_w, ph * 16 / 11)
+        cx = (x0 + x1) / 2
+        cy = band_t + (band_b - band_t) / 2
+        return QRectF(cx - pw / 2, cy - ph / 2, pw, ph)
+
+    def _draw_cover(self, p: QPainter, pm: QPixmap, rect: QRectF,
+                    zoom: float, opacity: float) -> None:
+        """Draw a pixmap over rect like CSS object-fit: cover (35% from top)."""
+        if pm.isNull():
+            return
+        p.setOpacity(opacity)
+        sw, sh = pm.width(), pm.height()
+        scale = max(rect.width() / sw, rect.height() / sh) * zoom
+        dw, dh = sw * scale, sh * scale
+        target = QRectF(rect.center().x() - dw / 2,
+                        rect.top() - (dh - rect.height()) * 0.35, dw, dh)
+        p.drawPixmap(target, pm, QRectF(0, 0, sw, sh))
+        p.setOpacity(1.0)
+
+    def _paint_center_panel(self, p: QPainter, rect: QRectF, t: float) -> None:
+        """The AVNI web console's centre: a framed panel that shows the active
+        module's image with a slow drift, a scan sweep, the CORE·ONLINE tag,
+        a gear button and a per-module progress bar."""
+        act = self._fm_active(t)
+        if act != getattr(self, "_fm_cur", None):
+            self._fm_prev = getattr(self, "_fm_cur", None)
+            self._fm_cur = act
+            self._fm_sw = t
+        fade = min(1.0, (t - self._fm_sw) / 0.7)
+        if self._fm_prev is None:
+            fade = 1.0            # first show: no fade-in from nothing
+        if not hasattr(self, "_fm_pix"):
+            self._fm_pix = {}
+        # soft cyan glow around the frame (the web panel's box-shadow)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        for wd, al in ((10, 10), (5, 18)):
+            p.setPen(QPen(qcol("#38d6f0", al), wd))
+            p.drawRoundedRect(rect.adjusted(-wd / 2, -wd / 2, wd / 2, wd / 2), 18, 18)
+
+        def pix(i: int) -> QPixmap:
+            key = self._FEATURES[i][4]
+            if key not in self._fm_pix:
+                f = Path(__file__).resolve().parent / "assets" / "avni" / "images" / f"{key}.webp"
+                self._fm_pix[key] = QPixmap(str(f)) if f.exists() else QPixmap()
+            return self._fm_pix[key]
+
+        clip = QPainterPath()
+        clip.addRoundedRect(rect, 16, 16)
+        p.save()
+        p.setClipPath(clip)
+        g = QRadialGradient(rect.center(), rect.width() * 0.7)
+        g.setColorAt(0, qcol("#0b2a35"))
+        g.setColorAt(1, qcol("#071820"))
+        p.fillRect(rect, QBrush(g))
+        if self._fm_prev is not None and fade < 1.0:
+            self._draw_cover(p, pix(self._fm_prev), rect, 1.06, 1.0 - fade)
+        self._draw_cover(p, pix(self._fm_cur), rect,
+                         1.05 + 0.05 * math.sin(t * 0.3), fade)
+        # scan sweep
+        sy = rect.top() + ((t / 4.5) % 1.0) * (rect.height() + 90) - 90
+        sg = QLinearGradient(0, sy, 0, sy + 90)
+        sg.setColorAt(0.0, qcol("#38d6f0", 0))
+        sg.setColorAt(0.7, qcol("#38d6f0", 24))
+        sg.setColorAt(0.97, qcol("#78f0ff", 55))
+        sg.setColorAt(1.0, qcol("#38d6f0", 0))
+        p.fillRect(QRectF(rect.left(), sy, rect.width(), 90), QBrush(sg))
+        # darken towards the bottom, as the web panel does
+        bgr = QLinearGradient(0, rect.top() + rect.height() * 0.68, 0, rect.bottom())
+        bgr.setColorAt(0, qcol("#03090c", 0))
+        bgr.setColorAt(1, qcol("#03090c", 150))
+        p.fillRect(QRectF(rect.left(), rect.top() + rect.height() * 0.68,
+                          rect.width(), rect.height() * 0.32), QBrush(bgr))
+        # per-module progress along the bottom edge
+        col = qcol(self._FEATURES[self._fm_cur][2])
+        frac = 1.0 if (self.speaking or self.state == "LISTENING") else (t % 3.0) / 3.0
+        p.fillRect(QRectF(rect.left(), rect.bottom() - 2.5,
+                          rect.width() * frac, 2.5), QBrush(col))
+        p.restore()
+        # frame
+        p.setPen(QPen(qcol("#1d4650"), 1.4))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(rect, 16, 16)
+        # tag: ● <NAME> CORE · ONLINE
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QBrush(qcol("#3ee6a5", int(150 + 100 * math.sin(t * 3)))))
+        p.drawEllipse(QPointF(rect.left() + 20, rect.top() + 21), 4, 4)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        tag_f = QFont(UI_FONT, 8, QFont.Weight.Bold)
+        tag_f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.6)
+        p.setFont(tag_f)
+        p.setPen(QPen(qcol("#7d9fa8"), 1))
+        name = (self._assistant_name or "AVNI").upper()
+        p.drawText(QRectF(rect.left() + 32, rect.top() + 11, rect.width() * 0.7, 20),
+                   Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
+                   f"{name} CORE · ONLINE")
+        # gear button
+        gr = QRectF(rect.right() - 44, rect.top() + 12, 30, 30)
+        p.setBrush(QBrush(qcol("#0b2330", 200)))
+        p.setPen(QPen(qcol("#1d4650"), 1))
+        p.drawRoundedRect(gr, 8, 8)
+        p.setPen(QPen(qcol("#38d6f0"), 1))
+        p.setFont(QFont(UI_FONT, 10))
+        p.drawText(gr, Qt.AlignmentFlag.AlignCenter, "⚙")
+
+    def _paint_feature_map(self, p: QPainter, W: int, H: int,
+                           panel: QRectF, t: float) -> None:
+        left = [f for f in self._FEATURES if f[3] == "L"]
+        right = [f for f in self._FEATURES if f[3] == "R"]
+        n = len(left)
+        cy = panel.center().y()
+        card_w = min(236.0, max(186.0, W * 0.185))
+        card_h, gap = 58.0, 11.0
+        col_h = n * card_h + (n - 1) * gap
+        top = max(10.0, cy - col_h / 2)
+        if top + col_h > H - 64:
+            top = max(10.0, H - 64 - col_h)
+        active = self._fm_active(t)
+        lbl_f = QFont(UI_FONT, 9, QFont.Weight.Bold)
+        lbl_f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.3)
+        sub_f = QFont(UI_FONT, 8)
+        for side, feats in (("L", left), ("R", right)):
+            x0 = 14.0 if side == "L" else W - 14.0 - card_w
+            xi = x0 + card_w if side == "L" else x0            # wire starts at the inner edge
+            xP = panel.left() + 1 if side == "L" else panel.right() - 1
+            for i, (name, sub, colh, _s, _img, glyph) in enumerate(feats):
+                gi = i if side == "L" else i + n
+                on = gi == active
+                col = qcol(colh)
+                y0 = top + i * (card_h + gap)
+                ycm = y0 + card_h / 2
+                # elbow wire card → panel, with a pulse riding it
+                yP = cy + (i - (n - 1) / 2) * 9.0
+                span = xP - xi
+                path = QPainterPath(QPointF(xi, ycm))
+                path.lineTo(xi + span * 0.25, ycm)
+                path.lineTo(xi + span * 0.62, yP)
+                path.lineTo(xP, yP)
+                pen = QPen(qcol(colh, 255 if on else 60), 2.0 if on else 1.2)
+                if on:
+                    pen.setDashPattern([3.0, 3.5])
+                    pen.setDashOffset(-t * 9.0)
+                p.setPen(pen)
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                p.drawPath(path)
+                pt = path.pointAtPercent((t * 0.28 + gi * 0.12) % 1.0)
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QBrush(qcol(colh, 70)))
+                p.drawEllipse(pt, 4.2, 4.2)
+                p.setBrush(QBrush(col))
+                p.drawEllipse(pt, 2.2, 2.2)
+                # the card
+                rect = QRectF(x0, y0, card_w, card_h)
+                g = QLinearGradient(rect.left(), 0, rect.right(), 0)
+                a_in, a_out = (64, 22) if on else (26, 9)
+                if side == "L":
+                    g.setColorAt(0, qcol(colh, a_in)); g.setColorAt(1, qcol(colh, a_out))
+                else:
+                    g.setColorAt(0, qcol(colh, a_out)); g.setColorAt(1, qcol(colh, a_in))
+                p.setBrush(QBrush(g))
+                p.setPen(QPen(qcol(colh, 190 if on else 80), 1.3))
+                p.drawRoundedRect(rect, 10, 10)
+                if on:   # soft outer glow
+                    p.setBrush(Qt.BrushStyle.NoBrush)
+                    p.setPen(QPen(qcol(colh, 40), 5))
+                    p.drawRoundedRect(rect.adjusted(-2, -2, 2, 2), 12, 12)
+                # icon box (mirrored on the right column, as on the web page)
+                ib = QRectF(x0 + 12, ycm - 17, 34, 34) if side == "L" else \
+                     QRectF(x0 + card_w - 46, ycm - 17, 34, 34)
+                p.setBrush(QBrush(qcol(colh, 46 if on else 28)))
+                p.setPen(QPen(qcol(colh, 190 if on else 110), 1))
+                p.drawRoundedRect(ib, 9, 9)
+                p.setPen(QPen(col, 1))
+                p.setFont(QFont(UI_FONT, 12))
+                p.drawText(ib, Qt.AlignmentFlag.AlignCenter, glyph)
+                # label + sub
+                align = Qt.AlignmentFlag.AlignLeft if side == "L" else Qt.AlignmentFlag.AlignRight
+                tr = QRectF(x0 + 58, y0, card_w - 74, card_h) if side == "L" else \
+                     QRectF(x0 + 16, y0, card_w - 74, card_h)
+                p.setFont(lbl_f)
+                p.setPen(QPen(qcol("#ffffff") if on else qcol(C.TEXT_MED), 1))
+                p.drawText(QRectF(tr.left(), y0 + 10, tr.width(), 16),
+                           align | Qt.AlignmentFlag.AlignVCenter, name)
+                p.setFont(sub_f)
+                p.setPen(QPen(qcol(C.TEXT_DIM), 1))
+                p.drawText(QRectF(tr.left(), y0 + 30, tr.width(), 15),
+                           align | Qt.AlignmentFlag.AlignVCenter, sub)
+                # glowing dot on the wired edge
+                dx_ = x0 + card_w - 8 if side == "L" else x0 + 8
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QBrush(qcol(colh, 70)))
+                p.drawEllipse(QPointF(dx_, ycm), 5.0, 5.0)
+                p.setBrush(QBrush(col))
+                p.drawEllipse(QPointF(dx_, ycm), 3.0, 3.0)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+
     def paintEvent(self, _):
         p = QPainter(self)
         if not p.isActive():      # device not ready (e.g. 0-size during layout) — skip cleanly
@@ -885,8 +1191,15 @@ class HudCanvas(QWidget):
         band_h = max(60.0, band_b - band_t)
         cy = band_t + band_h * 0.50
         R = min(W * 0.36, band_h * 0.52)
+        if W > 680 and THEME == "dark":   # clear of the wired feature cards
+            R = min(R, (W * 0.5 - (min(236.0, max(186.0, W * 0.185)) + 46)) / 1.36)
+        elif W > 620:    # keep the outer arcs clear of the side status lists
+            R = min(R, (W * 0.5 - 150) / 1.30)
         amp = self._amp_disp
         t = self._tick * 0.016
+        # Wide dark layout: the AVNI feature map — module cards wired to the
+        # face's stage on both sides.
+        fm = W > 680 and THEME == "dark"
 
         state_col = {
             "SPEAKING": qcol(C.PRI), "THINKING": qcol(C.ACC2), "PROCESSING": qcol(C.ACC2),
@@ -895,49 +1208,133 @@ class HudCanvas(QWidget):
         if self.muted:
             state_col = qcol(C.MUTED_C)
 
-        # 1. soft blue atmosphere
-        for rr, a in ((R * 1.55, 70), (R * 0.95, 90)):
-            g = QRadialGradient(cx, cy, rr)
-            g.setColorAt(0.0, qcol("#9cc2ff", int(a * (1 + 0.6 * amp))))
-            g.setColorAt(0.55, qcol("#c9dcff", int(a * 0.45)))
-            g.setColorAt(1.0, qcol("#ffffff", 0))
+        # 1–3. The stage — STATIC (nothing rotates): soft halo, a thin glowing
+        #      circle, segmented gauge arcs left and right, pink/violet outer
+        #      arcs and a layered glowing platform. Only the light level
+        #      follows the voice, the geometry never moves.
+        if THEME == "light":
+            lift = 1.0 + 0.35 * amp
             p.setPen(Qt.PenStyle.NoPen)
+
+            # soft lavender wash + halo behind the head
+            g = QRadialGradient(cx, cy, R * 1.9)
+            g.setColorAt(0.0, qcol("#e9e4ff", 255))
+            g.setColorAt(0.6, qcol("#f1efff", 140))
+            g.setColorAt(1.0, qcol("#ffffff", 0))
             p.setBrush(QBrush(g))
-            p.drawEllipse(QPointF(cx, cy), rr, rr)
-
-        # 2. glowing platform under the head
-        py = cy + R * 0.98
-        for k, (rw, rh, a) in enumerate(((R * 1.25, R * 0.20, 60), (R * 0.95, R * 0.14, 90),
-                                         (R * 0.62, R * 0.08, 140))):
-            g = QRadialGradient(cx, py, rw)
-            g.setColorAt(0.0, qcol("#6fa0ff", a))
-            g.setColorAt(1.0, qcol("#6fa0ff", 0))
+            p.drawEllipse(QPointF(cx, cy), R * 1.9, R * 1.9)
+            g = QRadialGradient(cx, cy - R * 0.05, R * 1.02)
+            g.setColorAt(0.0, qcol("#ffffff", 235))
+            g.setColorAt(0.55, qcol("#dfe9ff", int(170 * lift)))
+            g.setColorAt(0.9, qcol("#a9c4ff", int(90 * lift)))
+            g.setColorAt(1.0, qcol("#a9c4ff", 0))
             p.setBrush(QBrush(g))
-            p.drawEllipse(QPointF(cx, py), rw, rh)
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.setPen(QPen(qcol("#8fb4ff", 160), 1.6))
-        p.drawEllipse(QPointF(cx, py), R * 0.80, R * 0.11)
+            p.drawEllipse(QPointF(cx, cy - R * 0.05), R * 1.02, R * 1.02)
+            p.setBrush(Qt.BrushStyle.NoBrush)
 
-        # 3. rotating colour rings around the head
-        rate = 1.0 + (2.0 if self.state in ("THINKING", "PROCESSING") else 0.0) + (1.4 if self.speaking else 0.0)
-        rings = ((1.08, 120, 2, +1, "#4f8cff", 3.2), (1.00, 70, 3, -1, "#ff6fb1", 2.2),
-                 (0.93, 160, 1, +1, "#8b5cf6", 2.0), (1.16, 40, 4, -1, "#5ec8ff", 1.6))
-        for k, (rr, span, count, dirn, colr, wid) in enumerate(rings):
-            rad = R * rr
-            box = QRectF(cx - rad, cy - rad, rad * 2, rad * 2)
-            base = (t * rate * (14 + k * 7) * dirn) % 360.0
-            for sgm in range(count):
-                start = base + sgm * (360.0 / count)
-                g = QConicalGradient(cx, cy, -start)
-                c1 = qcol(colr, 220)
-                g.setColorAt(0.0, c1)
-                g.setColorAt(span / 360.0, qcol(colr, 0))
-                g.setColorAt(1.0, c1)
-                p.setPen(QPen(QBrush(g), wid, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-                p.drawArc(box, int(start * 16), int(span * 16))
+            def _arc(rad: float, start: float, span: float, pen: QPen):
+                p.setPen(pen)
+                p.drawArc(QRectF(cx - rad, cy - rad, rad * 2, rad * 2), int(start * 16), int(span * 16))
 
-        # 4. the head (or the reactor core)
-        if self._avatar is not None and self.hud_style == "face":
+            # thin glowing circle (blue → violet → pink)
+            cg = QConicalGradient(cx, cy, 90)
+            for pos, col in ((0.0, "#7fb2ff"), (0.25, "#b48cff"), (0.5, "#ff8fc8"), (0.75, "#8fd0ff"), (1.0, "#7fb2ff")):
+                cg.setColorAt(pos, qcol(col, 200))
+            p.setPen(QPen(QBrush(cg), 2.2))
+            p.drawEllipse(QPointF(cx, cy), R * 0.98, R * 0.98)
+            p.setPen(QPen(qcol("#ffffff", 150), 6))
+            p.drawEllipse(QPointF(cx, cy), R * 0.955, R * 0.955)
+
+            # segmented gauge arcs on both sides (Qt angles: 0° = right, CCW)
+            seg_pen = QPen(qcol("#38a8ff", int(210 * min(1.0, lift))), 7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap)
+            thin_pen = QPen(qcol("#5cc8ff", 170), 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+            for centre in (0.0, 180.0):                       # right side, left side
+                for k in range(-9, 10):                       # short dashes, gap between
+                    _arc(R * 1.14, centre + k * 5.2 - 1.6, 3.2, seg_pen)
+                _arc(R * 1.07, centre - 46, 92, thin_pen)
+                _arc(R * 1.21, centre - 20, 40, QPen(qcol("#9ad8ff", 160), 3, Qt.PenStyle.SolidLine,
+                                                     Qt.PenCapStyle.RoundCap))
+            # pink / violet outer arcs
+            for centre, colr in ((0.0, "#ff8fc8"), (180.0, "#b48cff")):
+                _arc(R * 1.30, centre - 38, 76, QPen(qcol(colr, 150), 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                _arc(R * 1.36, centre - 14, 28, QPen(qcol(colr, 110), 1.6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+
+            # layered platform under the head
+            py = cy + R * 1.02
+            p.setPen(Qt.PenStyle.NoPen)
+            g = QRadialGradient(cx, py, R * 1.5)
+            g.setColorAt(0.0, qcol("#7fb2ff", int(120 * lift)))
+            g.setColorAt(0.6, qcol("#c9b8ff", 60))
+            g.setColorAt(1.0, qcol("#ffffff", 0))
+            p.setBrush(QBrush(g))
+            p.drawEllipse(QPointF(cx, py), R * 1.5, R * 0.26)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            for k, (rw, rh, colr, a, wid) in enumerate(((1.45, 0.22, "#ff9fd0", 150, 1.6), (1.18, 0.17, "#8fb4ff", 190, 2.0),
+                                                        (0.92, 0.12, "#7aa2ff", 210, 2.4), (0.66, 0.08, "#ffffff", 230, 2.0))):
+                p.setPen(QPen(qcol(colr, a), wid))
+                p.drawEllipse(QPointF(cx, py), R * rw, R * rh)
+
+            # a few fixed light specks
+            p.setPen(Qt.PenStyle.NoPen)
+            for fx, fy, rr in ((-1.55, -0.55, 2.2), (1.62, -0.35, 1.8), (-1.25, 0.65, 1.6), (1.4, 0.75, 2.0),
+                               (-0.75, -1.05, 1.4), (0.9, -1.0, 1.6)):
+                p.setBrush(QBrush(qcol("#ffffff", 220)))
+                p.drawEllipse(QPointF(cx + fx * R, cy + fy * R), rr, rr)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+
+        else:
+            # Dark neon stage: cyan glow, thin ring with ticks, amber + green
+            # accent arcs, cyan platform. Static.
+            lift = 1.0 + 0.35 * amp
+            p.setPen(Qt.PenStyle.NoPen)
+            g = QRadialGradient(cx, cy, R * 1.45)
+            g.setColorAt(0.0, qcol("#38d6f0", int(70 * lift)))
+            g.setColorAt(0.45, qcol("#0ea5e9", int(36 * lift)))
+            g.setColorAt(1.0, qcol("#0a1a24", 0))
+            p.setBrush(QBrush(g))
+            p.drawEllipse(QPointF(cx, cy), R * 1.45, R * 1.45)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+
+            def _arc(rad: float, start: float, span: float, pen: QPen):
+                p.setPen(pen)
+                p.drawArc(QRectF(cx - rad, cy - rad, rad * 2, rad * 2), int(start * 16), int(span * 16))
+
+            p.setPen(QPen(qcol("#38d6f0", 150), 1.6))
+            p.drawEllipse(QPointF(cx, cy), R * 1.0, R * 1.0)
+            p.setPen(QPen(qcol("#38d6f0", 55), 1))
+            p.drawEllipse(QPointF(cx, cy), R * 1.10, R * 1.10)
+            ticks = []
+            for k in range(120):
+                a = math.radians(k * 3)
+                r0, r1 = (R * 1.035, R * 1.075) if k % 5 else (R * 1.025, R * 1.095)
+                ticks.append(QLineF(cx + math.cos(a) * r0, cy + math.sin(a) * r0,
+                                    cx + math.cos(a) * r1, cy + math.sin(a) * r1))
+            p.setPen(QPen(qcol("#38d6f0", 70), 1))
+            p.drawLines(ticks)
+            _arc(R * 1.17, 192, 46, QPen(qcol("#f0c040", 220), 3.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            _arc(R * 1.17, 18, 40, QPen(qcol("#3ee6a5", 200), 3.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            _arc(R * 1.24, 300, 50, QPen(qcol("#38d6f0", 120), 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            _arc(R * 1.24, 120, 36, QPen(qcol("#38d6f0", 120), 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+
+            py = cy + R * 1.02
+            p.setPen(Qt.PenStyle.NoPen)
+            g = QRadialGradient(cx, py, R * 1.35)
+            g.setColorAt(0.0, qcol("#38d6f0", int(90 * lift)))
+            g.setColorAt(1.0, qcol("#38d6f0", 0))
+            p.setBrush(QBrush(g))
+            p.drawEllipse(QPointF(cx, py), R * 1.35, R * 0.22)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            for rw, rh, a, wid in ((1.30, 0.20, 90, 1.2), (1.02, 0.15, 150, 1.6), (0.74, 0.10, 210, 2.0)):
+                p.setPen(QPen(qcol("#38d6f0", a), wid))
+                p.drawEllipse(QPointF(cx, py), R * rw, R * rh)
+
+        # 4. the head (image hologram, 3D head, or the reactor core)
+        if self._image_avatar is not None and self.hud_style == "holo":
+            glow_col = qcol("#3b82f6") if not self.muted else qcol(C.MUTED_C)
+            if self.state in ("THINKING", "PROCESSING") and not self.speaking:
+                glow_col = qcol("#60a5fa")
+            self._image_avatar.paint(p, cx, cy + R * 0.14, R * 1.82, glow_col)
+        elif self._avatar is not None and self.hud_style == "face":
             r_head = R * 0.60
             head_cy = cy - R * 0.02
             main = qcol("#2f6bff") if not self.muted else qcol(C.MUTED_C)
@@ -946,8 +1343,13 @@ class HudCanvas(QWidget):
         else:
             self._paint_core(p, cx, cy, R * 0.9, W, band_h)
 
-        # 5. status lists (left: subsystems, right: pipeline) — lit by state
-        if W > 620:
+        # 5. side modules — dark: the wired feature map; light / narrow: the
+        #    original status lists
+        if fm:
+            # the cards' wires land either side of the face's stage
+            self._paint_feature_map(
+                p, W, H, QRectF(cx - R * 1.28, cy - R, R * 2.56, R * 2), t)
+        elif W > 620:
             p.setFont(QFont(UI_FONT, 9))
             left = [("VOICE", self.state == "LISTENING" or self.speaking), ("VISION", True),
                     ("ANALYSIS", True), ("LEARNING", True), ("SYSTEMS", True), ("ONLINE", not self.muted)]
@@ -957,11 +1359,17 @@ class HudCanvas(QWidget):
                      ("GENERATING", stage == "SPEAKING"),
                      ("RESPONDING", stage == "SPEAKING")]
             lx, ly0 = W * 0.06, cy - 3 * 26
+            if THEME == "dark":
+                p.setPen(QPen(qcol("#38d6f0", 70), 1))
+                p.setBrush(QBrush(qcol("#071820", 200)))
+                p.drawRoundedRect(QRectF(lx - 16, ly0 - 22, 140, 6 * 26 + 18), 10, 10)
+                p.drawRoundedRect(QRectF(W * 0.94 - 128, cy + R * 0.10 - 20, 140, 4 * 24 + 16), 10, 10)
+                p.setBrush(Qt.BrushStyle.NoBrush)
             for n, (name, on) in enumerate(left):
                 y = ly0 + n * 26
                 p.setPen(QPen(qcol(C.TEXT_MED if on else C.TEXT_DIM), 1))
                 p.drawText(QRectF(lx, y - 9, 110, 18), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, name)
-                dot = qcol(C.GREEN) if name == "ONLINE" and on else qcol("#38bdf8" if on else C.BORDER_B)
+                dot = qcol(C.GREEN) if (on and (name == "ONLINE" or THEME == "dark")) else qcol("#38bdf8" if on else C.BORDER_B)
                 p.setPen(Qt.PenStyle.NoPen)
                 p.setBrush(QBrush(dot))
                 p.drawEllipse(QPointF(lx + 102, y), 4.5, 4.5)
@@ -970,7 +1378,7 @@ class HudCanvas(QWidget):
                 y = ry0 + n * 24
                 blink = on and self._blink
                 p.setPen(Qt.PenStyle.NoPen)
-                p.setBrush(QBrush(qcol("#38bdf8") if not on else (qcol(C.ACC2) if blink else qcol("#fbbf24"))))
+                p.setBrush(QBrush(qcol("#38bdf8") if not on else (qcol(C.ACC2) if blink else qcol("#f0c040"))))
                 p.drawEllipse(QPointF(rx - 112, y), 4.5, 4.5)
                 p.setPen(QPen(qcol(C.TEXT if on else C.TEXT_MED), 1))
                 p.drawText(QRectF(rx - 100, y - 9, 100, 18), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, name)
@@ -990,9 +1398,14 @@ class HudCanvas(QWidget):
         pw = max(240, tw_ + 120)
         prect = QRectF(cx - pw / 2, pill_y, pw, pill_h)
         g = QLinearGradient(prect.left(), 0, prect.right(), 0)
-        g.setColorAt(0, qcol(C.NAVY))
-        g.setColorAt(1, qcol("#1d3a9e"))
-        p.setPen(QPen(qcol("#7aa2ff", 120), 1.2))
+        if THEME == "dark":
+            g.setColorAt(0, qcol("#071824"))
+            g.setColorAt(1, qcol("#0a2232"))
+            p.setPen(QPen(qcol("#38d6f0", 150), 1.4))
+        else:
+            g.setColorAt(0, qcol(C.NAVY))
+            g.setColorAt(1, qcol("#1d3a9e"))
+            p.setPen(QPen(qcol("#7aa2ff", 120), 1.2))
         p.setBrush(QBrush(g))
         p.drawRoundedRect(prect, pill_h / 2, pill_h / 2)
 
@@ -1019,7 +1432,8 @@ def _shadow(w: QWidget, blur: int = 28, dy: int = 6, alpha: int = 34) -> QWidget
     eff = QGraphicsDropShadowEffect(w)
     eff.setBlurRadius(blur)
     eff.setOffset(0, dy)
-    eff.setColor(QColor(40, 60, 130, alpha))
+    r, g, b, a = getattr(C, "GLOW", (40, 60, 130, alpha))
+    eff.setColor(QColor(r, g, b, a))
     w.setGraphicsEffect(eff)
     return w
 
@@ -1072,7 +1486,7 @@ def _card(title: str = "", glyph: str = "", color: str = "", right: QWidget | No
     card.setStyleSheet(f"""
         QFrame#Card {{
             background: {C.PANEL};
-            border: 1px solid {C.BORDER};
+            border: {C.CARD_BORDER};
             border-radius: 16px;
         }}
     """)
@@ -1087,7 +1501,7 @@ def _card(title: str = "", glyph: str = "", color: str = "", right: QWidget | No
             hdr.addWidget(IconBadge(glyph, color or C.PRI, 28))
         t = QLabel(title.upper())
         t.setFont(_ui_font(9, QFont.Weight.Bold))
-        t.setStyleSheet(f"color: {C.TEXT}; background: transparent; border: none; letter-spacing: 0.5px;")
+        t.setStyleSheet(f"color: {C.CARD_TITLE}; background: transparent; border: none; letter-spacing: 0.5px;")
         hdr.addWidget(t)
         hdr.addStretch()
         if right is not None:
@@ -1099,7 +1513,7 @@ def _card(title: str = "", glyph: str = "", color: str = "", right: QWidget | No
 def _pill(text: str, color: str, dot: bool = True) -> QLabel:
     l = QLabel(("●  " if dot else "") + text)
     l.setFont(_ui_font(8, QFont.Weight.Bold))
-    l.setStyleSheet(f"color: {color}; background: {color}22; border: none; "
+    l.setStyleSheet(f"color: {color}; background: {color}{C.PILL_BG_ALPHA}; border: 1px solid {color}55; "
                     f"border-radius: 11px; padding: 3px 10px;")
     return l
 
@@ -1324,7 +1738,7 @@ class AgentPanel(QWidget):
             act.setText(self._elide(a.get("activity") or "idle"))
             if busy:
                 state.setText("Working")
-                state.setStyleSheet("color: #12924a; background: #dcfce7; border-radius: 9px; padding: 2px 8px;")
+                state.setStyleSheet(f"color: {C.OK_FG}; background: {C.OK_BG_H}; border-radius: 9px; padding: 2px 8px;")
             else:
                 state.setText("Idle")
                 state.setStyleSheet(f"color: {C.TEXT_DIM}; background: {C.PANEL2}; border-radius: 9px; padding: 2px 8px;")
@@ -1591,7 +2005,7 @@ class _DropCanvas(QWidget):
         pad  = 6
         rect = QRectF(pad, pad, W - pad * 2, H - pad * 2)
 
-        bg_col = qcol(C.PRI_GHO if z._drag_over else ("#f3f6ff" if z._hovering else C.PANEL2))
+        bg_col = qcol(C.PRI_GHO if z._drag_over else (C.DROP_HOVER if z._hovering else C.PANEL2))
         p.setBrush(QBrush(bg_col)); p.setPen(Qt.PenStyle.NoPen)
         p.drawRoundedRect(rect, 6, 6)
 
@@ -1693,7 +2107,7 @@ class _CameraPreview(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             _CameraPreview {{
-                background: rgba(255, 255, 255, 252);
+                background: {C.OVERLAY};
                 border: 1px solid {C.PRI};
                 border-radius: 6px;
             }}
@@ -1758,7 +2172,7 @@ class SetupOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             SetupOverlay {{
-                background: rgba(255, 255, 255, 252);
+                background: {C.OVERLAY};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 6px;
             }}
@@ -1799,7 +2213,7 @@ class SetupOverlay(QWidget):
         self._key_input.setFixedHeight(32)
         self._key_input.setStyleSheet(f"""
             QLineEdit {{
-                background: #f5f7fd; color: {C.TEXT};
+                background: {C.INPUT_BG}; color: {C.TEXT};
                 border: 1px solid {C.BORDER}; border-radius: 3px; padding: 4px 8px;
             }}
             QLineEdit:focus {{ border: 1px solid {C.PRI}; }}
@@ -1849,7 +2263,7 @@ class SetupOverlay(QWidget):
 
     def _sel(self, key: str):
         self._sel_os = key
-        pal = {"windows":(C.PRI,"#e6f4ff"),"mac":(C.ACC2,"#fff6dc"),"linux":(C.GREEN,"#e9fbf0")}
+        pal = {"windows":(C.PRI,C.INFO_BG),"mac":(C.ACC2,C.INFO_BG),"linux":(C.GREEN,C.OK_BG)}
         for k, btn in self._os_btns.items():
             if k == key:
                 fg, bg = pal[k]
@@ -1862,7 +2276,7 @@ class SetupOverlay(QWidget):
             else:
                 btn.setStyleSheet(f"""
                     QPushButton {{
-                        background: #f5f7fd; color: {C.TEXT_DIM};
+                        background: {C.INPUT_BG}; color: {C.TEXT_DIM};
                         border: 1px solid {C.BORDER}; border-radius: 3px;
                     }}
                     QPushButton:hover {{ color: {C.TEXT}; border: 1px solid {C.BORDER_B}; }}
@@ -1985,7 +2399,7 @@ class CustomizeOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             CustomizeOverlay {{
-                background: rgba(255, 255, 255, 252);
+                background: {C.OVERLAY};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 6px;
             }}
@@ -2001,7 +2415,7 @@ class CustomizeOverlay(QWidget):
             w.setStyleSheet(f"color: {color}; background: transparent;")
             return w
 
-        _fs = (f"QLineEdit {{ background: #f5f7fd; color: {C.TEXT}; "
+        _fs = (f"QLineEdit {{ background: {C.INPUT_BG}; color: {C.TEXT}; "
                f"border: 1px solid {C.BORDER}; border-radius: 3px; padding: 4px 8px; }}"
                f"QLineEdit:focus {{ border: 1px solid {C.PRI}; }}")
 
@@ -2201,7 +2615,7 @@ class PluginManagerOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             PluginManagerOverlay {{
-                background: rgba(255, 255, 255, 252);
+                background: {C.OVERLAY};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 6px;
             }}
@@ -2280,10 +2694,10 @@ class PluginManagerOverlay(QWidget):
             btn.setText("ON")
             btn.setStyleSheet(f"""
                 QPushButton {{
-                    background: #ecfdf3; color: {C.GREEN};
+                    background: {C.OK_BG}; color: {C.GREEN};
                     border: 1px solid {C.GREEN_D}; border-radius: 3px;
                 }}
-                QPushButton:hover {{ background: #dcfce7; }}
+                QPushButton:hover {{ background: {C.OK_BG_H}; }}
             """)
         else:
             btn.setText("OFF")
@@ -2342,7 +2756,7 @@ class ConfirmBanner(_HudOverlay):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             ConfirmBanner {{
-                background: rgba(255, 247, 237, 252);
+                background: {C.WARN_OVERLAY};
                 border: 1px solid {C.ACC};
                 border-radius: 6px;
             }}
@@ -2423,7 +2837,7 @@ class AudioDeviceOverlay(_HudOverlay):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             AudioDeviceOverlay {{
-                background: rgba(255, 255, 255, 252);
+                background: {C.OVERLAY};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 6px;
             }}
@@ -2444,10 +2858,10 @@ class AudioDeviceOverlay(_HudOverlay):
         lay.addWidget(sep)
 
         _combo_css = (
-            f"QComboBox {{ background: #f5f7fd; color: {C.TEXT}; "
+            f"QComboBox {{ background: {C.INPUT_BG}; color: {C.TEXT}; "
             f"border: 1px solid {C.BORDER}; border-radius: 3px; padding: 4px 8px; }}"
             f"QComboBox:hover {{ border-color: {C.BORDER_B}; }}"
-            f"QComboBox QAbstractItemView {{ background: #f5f7fd; color: {C.TEXT}; "
+            f"QComboBox QAbstractItemView {{ background: {C.INPUT_BG}; color: {C.TEXT}; "
             f"selection-background-color: {C.PRI_GHO}; border: 1px solid {C.BORDER}; }}"
         )
 
@@ -2548,7 +2962,7 @@ class MemoryOverlay(_HudOverlay):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             MemoryOverlay {{
-                background: rgba(255, 255, 255, 252);
+                background: {C.OVERLAY};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 6px;
             }}
@@ -2740,7 +3154,7 @@ class ClipboardPanel(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             ClipboardPanel {{
-                background: rgba(255, 255, 255, 252);
+                background: {C.OVERLAY};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 6px;
             }}
@@ -2834,7 +3248,7 @@ class PluginSettingsOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             PluginSettingsOverlay {{
-                background: rgba(255, 255, 255, 252);
+                background: {C.OVERLAY};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 6px;
             }}
@@ -2845,7 +3259,7 @@ class PluginSettingsOverlay(QWidget):
         self._status_labels: dict[str, QLabel] = {} # namespace -> status QLabel
         self._test_done.connect(self._on_test_done)
 
-        self._fs = (f"QLineEdit {{ background: #f5f7fd; color: {C.TEXT}; "
+        self._fs = (f"QLineEdit {{ background: {C.INPUT_BG}; color: {C.TEXT}; "
                     f"border: 1px solid {C.BORDER}; border-radius: 3px; padding: 4px 8px; }}"
                     f"QLineEdit:focus {{ border: 1px solid {C.PRI}; }}")
 
@@ -2942,9 +3356,9 @@ class PluginSettingsOverlay(QWidget):
                 w.setFont(_ui_font(9))
                 w.setFixedHeight(30)
                 w.setStyleSheet(
-                    f"QComboBox {{ background: #f5f7fd; color: {C.TEXT}; "
+                    f"QComboBox {{ background: {C.INPUT_BG}; color: {C.TEXT}; "
                     f"border: 1px solid {C.BORDER}; border-radius: 3px; padding: 2px 8px; }}"
-                    f"QComboBox QAbstractItemView {{ background: #f5f7fd; color: {C.TEXT}; "
+                    f"QComboBox QAbstractItemView {{ background: {C.INPUT_BG}; color: {C.TEXT}; "
                     f"selection-background-color: {C.PRI_GHO}; }}")
                 if stored is not None:
                     w.setCurrentText(str(stored))
@@ -2980,7 +3394,7 @@ class PluginSettingsOverlay(QWidget):
             ab.setFont(_ui_font(8, QFont.Weight.Bold))
             ab.setCursor(Qt.CursorShape.PointingHandCursor)
             ab.setStyleSheet(f"""
-                QPushButton {{ background: #eef3ff; color: {C.PRI};
+                QPushButton {{ background: {C.INFO_BG}; color: {C.PRI};
                     border: 1px solid {C.PRI_DIM}; border-radius: 3px; }}
                 QPushButton:hover {{ background: {C.PRI_GHO}; border-color: {C.PRI}; }}
             """)
@@ -3084,7 +3498,7 @@ class RemoteKeyOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             RemoteKeyOverlay {{
-                background: rgba(255, 255, 255, 0.98);
+                background: {C.OVERLAY};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 14px;
             }}
@@ -3260,7 +3674,7 @@ class RemoteKeyOverlay(QWidget):
         self._qr_label.setText("✓")
         self._qr_label.setFont(_ui_font(54, QFont.Weight.Bold))
         self._qr_label.setStyleSheet(
-            "color: #12924a; background: #e9fbf0; border-radius: 10px;"
+            f"color: {C.OK_FG}; background: {C.OK_BG}; border-radius: 10px;"
         )
         self._timer_lbl.setText("Phone connected — JARVIS ready")
         self._timer_lbl.setStyleSheet(f"color: {C.GREEN}; background: transparent;")
@@ -3368,10 +3782,9 @@ class MainWindow(QMainWindow):
         central.setObjectName("Central")
         central.setStyleSheet(f"""
             QWidget#Central {{
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 #f3f0ff, stop:0.5 {C.BG}, stop:1 #e6eefc);
+                background: {C.CENTRAL_BG};
             }}
-            QToolTip {{ color: {C.TEXT}; background: #ffffff; border: 1px solid {C.BORDER}; }}
+            QToolTip {{ color: {C.TEXT}; background: {C.TOOLTIP_BG}; border: 1px solid {C.BORDER}; }}
         """)
         self.setCentralWidget(central)
 
@@ -4333,7 +4746,8 @@ class MainWindow(QMainWindow):
         top.addStretch()
         badge = QLabel(f"{APP_SHORT}  ∿")
         badge.setFont(_ui_font(8, QFont.Weight.Bold))
-        badge.setStyleSheet(f"color: {C.NAVY2}; background: {C.PRI_GHO}; border-radius: 14px; padding: 6px 14px;")
+        badge.setStyleSheet(f"color: {C.PRI if THEME == 'dark' else C.NAVY2}; background: {C.PRI_GHO}; "
+                            f"border: 1px solid {C.PRI}55; border-radius: 14px; padding: 6px 14px;")
         top.addWidget(badge)
         lay.addLayout(top)
 
@@ -4358,16 +4772,13 @@ class MainWindow(QMainWindow):
         for key, b in self._quick_btns.items():
             if key == active:
                 b.setStyleSheet(f"""
-                    QPushButton {{
-                        background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #ff7a8f, stop:1 {C.MUTED_C});
-                        color: #ffffff; border: none; border-radius: 14px;
-                    }}
+                    QPushButton {{ {C.BTN_ACTIVE} border-radius: 14px; }}
                 """)
             else:
                 b.setStyleSheet(f"""
                     QPushButton {{
-                        background: #ffffff; color: {C.TEXT};
-                        border: 1px solid {C.BORDER}; border-radius: 14px;
+                        background: {C.BTN_BG}; color: {C.TEXT};
+                        border: {C.CARD_BORDER}; border-radius: 14px;
                     }}
                     QPushButton:hover {{ border-color: {C.PRI_DIM}; background: {C.PRI_GHO}; }}
                 """)
@@ -4391,9 +4802,8 @@ class MainWindow(QMainWindow):
         w.setFixedHeight(70)
         w.setStyleSheet(f"""
             QWidget#Header {{
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                    stop:0 {C.NAVY}, stop:0.55 #1d3487, stop:1 {C.NAVY2});
-                border-bottom-left-radius: 0px;
+                background: {C.HDR_BG};
+                border-bottom: {C.HDR_BORDER};
             }}
         """)
         lay = QHBoxLayout(w)
@@ -4405,21 +4815,21 @@ class MainWindow(QMainWindow):
         _disp = self._assistant_name.upper()
         self._title_lbl = QLabel(f"{_disp} — {APP_NAME.upper()}")
         self._title_lbl.setFont(_ui_font(15, QFont.Weight.Bold))
-        self._title_lbl.setStyleSheet("color: #ffffff; background: transparent;")
+        self._title_lbl.setStyleSheet(f"color: {C.HDR_TEXT}; background: transparent;")
         lay.addWidget(self._title_lbl)
         self._sub_lbl = QLabel(f"/  BY {APP_AUTHOR.upper()}")
         self._sub_lbl.setFont(_ui_font(8))
-        self._sub_lbl.setStyleSheet("color: #b9c6f2; background: transparent; letter-spacing: 1px;")
+        self._sub_lbl.setStyleSheet(f"color: {C.HDR_SUB}; background: transparent; letter-spacing: 1px;")
         lay.addWidget(self._sub_lbl)
         lay.addStretch()
 
-        hdr_btn = """
-            QPushButton {
-                background: rgba(255,255,255,0.10); color: #e4eaff;
-                border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;
-            }
-            QPushButton:hover { background: rgba(255,255,255,0.20); }
-            QPushButton:checked { background: #ffffff; color: #13215a; }
+        hdr_btn = f"""
+            QPushButton {{
+                background: {C.HDR_BTN_BG}; color: {C.HDR_BTN_FG};
+                border: 1px solid {C.HDR_BTN_BORDER}; border-radius: 10px;
+            }}
+            QPushButton:hover {{ background: {C.HDR_BTN_HOVER}; }}
+            QPushButton:checked {{ background: {C.HDR_BTN_CHECK_BG}; color: {C.HDR_BTN_CHECK_FG}; }}
         """
         self._drawer_btn = QPushButton("⚙")
         self._drawer_btn.setFixedSize(36, 36)
@@ -4448,23 +4858,24 @@ class MainWindow(QMainWindow):
         self._online_pill.setFont(_ui_font(9, QFont.Weight.Bold))
         self._online_pill.setFixedHeight(32)
         self._online_pill.setStyleSheet(
-            "color: #0f8a43; background: #dcfce7; border-radius: 15px; padding: 6px 16px;")
+            f"color: {C.STATES['LISTENING'][0]}; background: {C.STATES['LISTENING'][1]}; "
+            f"border: 1px solid {C.STATES['LISTENING'][0]}66; border-radius: 15px; padding: 6px 16px;")
         lay.addWidget(self._online_pill)
         lay.addSpacing(10)
 
         sep = QFrame(); sep.setFixedSize(1, 34)
-        sep.setStyleSheet("background: rgba(255,255,255,0.25);")
+        sep.setStyleSheet(f"background: {C.HDR_SEP};")
         lay.addWidget(sep)
 
         right_col = QVBoxLayout(); right_col.setSpacing(0)
         self._clock_lbl = QLabel("00:00:00")
         self._clock_lbl.setFont(_ui_font(15, QFont.Weight.Bold))
-        self._clock_lbl.setStyleSheet("color: #ffffff; background: transparent;")
+        self._clock_lbl.setStyleSheet(f"color: {C.HDR_TEXT}; background: transparent;")
         self._clock_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         right_col.addWidget(self._clock_lbl)
         self._date_lbl = QLabel("")
         self._date_lbl.setFont(_ui_font(8))
-        self._date_lbl.setStyleSheet("color: #c9d4f7; background: transparent;")
+        self._date_lbl.setStyleSheet(f"color: {C.HDR_DATE}; background: transparent;")
         self._date_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         right_col.addWidget(self._date_lbl)
         lay.addLayout(right_col)
@@ -4611,12 +5022,9 @@ class MainWindow(QMainWindow):
         self._interrupt_btn.setFont(_ui_font(7, QFont.Weight.Bold))
         self._interrupt_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._interrupt_btn.setStyleSheet(f"""
-            QPushButton {{
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #ff6b81, stop:1 {C.MUTED_C});
-                color: #ffffff; border: none; border-radius: 12px;
-            }}
-            QPushButton:hover {{ background: {C.MUTED_C}; }}
-            QPushButton:pressed {{ background: #d42f55; }}
+            QPushButton {{ {C.BTN_DANGER} border-radius: 12px; }}
+            QPushButton:hover {{ {C.BTN_DANGER_HOVER} }}
+            QPushButton:pressed {{ {C.BTN_DANGER_PRESSED} }}
         """)
         self._interrupt_btn.clicked.connect(self._do_interrupt)
         btns.addWidget(self._interrupt_btn)
@@ -4636,7 +5044,7 @@ class MainWindow(QMainWindow):
         """Floating overlay panel shown when the ⚙ header button is toggled."""
         _BTN_STYLE_PRI = f"""
             QPushButton {{
-                background: #eef3ff; color: {C.PRI};
+                background: {C.INFO_BG}; color: {C.PRI};
                 border: 1px solid {C.PRI_DIM}; border-radius: 3px;
                 text-align: left; padding: 0 8px;
             }}
@@ -4873,7 +5281,7 @@ class MainWindow(QMainWindow):
                 background: {C.PANEL2}; color: {C.TEXT};
                 border: 1px solid {C.BORDER}; border-radius: 12px; padding: 4px 14px;
             }}
-            QLineEdit:focus {{ border: 1.5px solid {C.PRI}; background: #ffffff; }}
+            QLineEdit:focus {{ border: 1.5px solid {C.PRI}; background: {C.BTN_BG}; }}
         """)
         self._input.returnPressed.connect(self._send)
         row.addWidget(self._input)
@@ -4883,11 +5291,8 @@ class MainWindow(QMainWindow):
         send.setFont(_ui_font(12, QFont.Weight.Bold))
         send.setCursor(Qt.CursorShape.PointingHandCursor)
         send.setStyleSheet(f"""
-            QPushButton {{
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #ff7a8f, stop:1 {C.MUTED_C});
-                color: #ffffff; border: none; border-radius: 12px;
-            }}
-            QPushButton:hover {{ background: {C.MUTED_C}; }}
+            QPushButton {{ {C.BTN_SEND} border-radius: 12px; }}
+            QPushButton:hover {{ {C.BTN_SEND_HOVER} }}
         """)
         send.clicked.connect(self._send)
         row.addWidget(send)
@@ -4903,7 +5308,7 @@ class MainWindow(QMainWindow):
         w.setStyleSheet(f"""
             QFrame#ContentPanel {{
                 background: {C.PANEL};
-                border: 1px solid {C.BORDER};
+                border: {C.CARD_BORDER};
                 border-radius: 16px;
             }}
         """)
@@ -4922,7 +5327,7 @@ class MainWindow(QMainWindow):
         self._content_title_lbl = QLabel("BRIEFING")
         self._content_title_lbl.setFont(_ui_font(9, QFont.Weight.Bold))
         self._content_title_lbl.setStyleSheet(
-            f"color: {C.TEXT}; background: transparent; border: none;"
+            f"color: {C.CARD_TITLE}; background: transparent; border: none;"
         )
         hdr.addWidget(self._content_title_lbl)
         hdr.addStretch()
@@ -5001,7 +5406,7 @@ class MainWindow(QMainWindow):
             sub_html = (f'<br><span style="color:{C.TEXT_DIM}; font-size:small;">{_html.escape(sub[:180])}</span>'
                         if sub else "")
             out.append(
-                f'<tr><td width="46" valign="top" style="color:{C.MUTED_C}; font-weight:bold; '
+                f'<tr><td width="46" valign="top" style="color:{C.NUM}; font-weight:bold; '
                 f'font-size:medium; white-space:nowrap;">{int(n):02d}</td>'
                 f'<td style="color:{C.TEXT}; border-bottom:1px solid {C.BORDER};">'
                 f'{_html.escape(head)}{sub_html}</td></tr>')
@@ -5535,10 +5940,10 @@ class MainWindow(QMainWindow):
             self._autostart_btn.setText("◉  AUTO-START: ON")
             self._autostart_btn.setStyleSheet(f"""
                 QPushButton {{
-                    background: #ecfdf3; color: {C.GREEN};
+                    background: {C.OK_BG}; color: {C.GREEN};
                     border: 1px solid {C.GREEN_D}; border-radius: 3px;
                 }}
-                QPushButton:hover {{ background: #dcfce7; }}
+                QPushButton:hover {{ background: {C.OK_BG_H}; }}
             """)
         else:
             self._autostart_btn.setText("◉  AUTO-START: OFF")
@@ -5585,10 +5990,10 @@ class MainWindow(QMainWindow):
             return
         st = self._wake_state()
         _on = f"""
-            QPushButton {{ background: #ecfdf3; color: {C.GREEN};
+            QPushButton {{ background: {C.OK_BG}; color: {C.GREEN};
                 border: 1px solid {C.GREEN_D}; border-radius: 3px;
                 text-align: left; padding: 0 8px; }}
-            QPushButton:hover {{ background: #dcfce7; }}"""
+            QPushButton:hover {{ background: {C.OK_BG_H}; }}"""
         _off = f"""
             QPushButton {{ background: transparent; color: {C.TEXT_DIM};
                 border: 1px solid {C.BORDER}; border-radius: 3px;
@@ -5617,10 +6022,10 @@ class MainWindow(QMainWindow):
         from core.hotkey import chord_label
         from memory.config_manager import get_push_to_talk_enabled
         _on = f"""
-            QPushButton {{ background: #ecfdf3; color: {C.GREEN};
+            QPushButton {{ background: {C.OK_BG}; color: {C.GREEN};
                 border: 1px solid {C.GREEN_D}; border-radius: 3px;
                 text-align: left; padding: 0 8px; }}
-            QPushButton:hover {{ background: #dcfce7; }}"""
+            QPushButton:hover {{ background: {C.OK_BG_H}; }}"""
         _off = f"""
             QPushButton {{ background: transparent; color: {C.TEXT_DIM};
                 border: 1px solid {C.BORDER}; border-radius: 3px;
@@ -5639,7 +6044,8 @@ class MainWindow(QMainWindow):
 
     def _refresh_hud_btn(self):
         from memory.config_manager import get_hud_style
-        face = get_hud_style() == "face"
+        style_now = get_hud_style()
+        face = style_now in ("face", "holo")
         # Neither state is "off", so both read as active — this is a choice
         # between two things, not a switch with a disabled side.
         style = f"""
@@ -5647,8 +6053,8 @@ class MainWindow(QMainWindow):
                 border: 1px solid {C.BORDER_A}; border-radius: 3px;
                 text-align: left; padding: 0 8px; }}
             QPushButton:hover {{ color: {C.WHITE}; border: 1px solid {C.BORDER_B}; }}"""
-        self._hud_btn.setText("🧑  HUD: ANIMATED FACE" if face
-                              else "◉  HUD: REACTOR CORE")
+        self._hud_btn.setText({"holo": "🧑  HUD: HOLOGRAM FACE", "face": "🧑  HUD: 3D FACE"}.get(
+            style_now, "◉  HUD: REACTOR CORE"))
         self._hud_btn.setStyleSheet(style)
         self._hud_btn.setToolTip(
             "An animated head that speaks your words and shows what JARVIS is "
@@ -5661,7 +6067,9 @@ class MainWindow(QMainWindow):
         """Swap the centrepiece. Both objects stay in memory, so the change is
         instant and switching back costs nothing."""
         from memory.config_manager import get_hud_style, save_hud_style
-        want = "core" if get_hud_style() == "face" else "face"
+        order = ["holo", "face", "core"] if self.hud._image_avatar is not None else ["face", "core"]
+        cur = get_hud_style()
+        want = order[(order.index(cur) + 1) % len(order)] if cur in order else order[0]
         save_hud_style(want)
         try:
             self.hud.hud_style = want
@@ -5669,9 +6077,9 @@ class MainWindow(QMainWindow):
         except Exception:
             pass
         self._refresh_hud_btn()
-        self._log.append_log(
-            "SYS: HUD switched to the animated face." if want == "face"
-            else "SYS: HUD switched to the reactor core.")
+        self._log.append_log({"holo": "SYS: HUD switched to the hologram face.",
+                              "face": "SYS: HUD switched to the 3D face."}.get(
+                                  want, "SYS: HUD switched to the reactor core."))
 
     def _toggle_ptt(self):
         from memory.config_manager import (get_push_to_talk_enabled,
@@ -5781,11 +6189,11 @@ class MainWindow(QMainWindow):
             self._brief_btn.setText("☀  MORNING BRIEF: ON")
             self._brief_btn.setStyleSheet(f"""
                 QPushButton {{
-                    background: #ecfdf3; color: {C.GREEN};
+                    background: {C.OK_BG}; color: {C.GREEN};
                     border: 1px solid {C.GREEN_D}; border-radius: 3px;
                     text-align: left; padding: 0 8px;
                 }}
-                QPushButton:hover {{ background: #dcfce7; }}
+                QPushButton:hover {{ background: {C.OK_BG_H}; }}
             """)
         else:
             self._brief_btn.setText("☀  MORNING BRIEF: OFF")
@@ -6023,19 +6431,13 @@ class MainWindow(QMainWindow):
         if self._muted:
             self._mute_btn.setText("🔇  MICROPHONE MUTED")
             self._mute_btn.setStyleSheet(f"""
-                QPushButton {{
-                    background: #fff1f4; color: {C.MUTED_C};
-                    border: 1.5px solid {C.MUTED_C}; border-radius: 12px;
-                }}
+                QPushButton {{ {C.MIC_OFF} border-radius: 12px; }}
             """)
         else:
             self._mute_btn.setText("🎙  MICROPHONE ACTIVE")
             self._mute_btn.setStyleSheet(f"""
-                QPushButton {{
-                    background: #ecfdf3; color: {C.GREEN_D};
-                    border: 1.5px solid #86e3ac; border-radius: 12px;
-                }}
-                QPushButton:hover {{ background: #dcfce7; }}
+                QPushButton {{ {C.MIC_ON} border-radius: 12px; }}
+                QPushButton:hover {{ {C.MIC_ON_HOVER} }}
             """)
 
     def _send(self):
@@ -6047,25 +6449,25 @@ class MainWindow(QMainWindow):
             threading.Thread(target=self.on_text_command, args=(txt,), daemon=True).start()
 
     _STATE_TEXT = {
-        "LISTENING": ("LISTENING…", "#0f8a43", "#dcfce7", "●  ONLINE"),
-        "THINKING": ("THINKING…", "#b45309", "#fef3c7", "●  THINKING"),
-        "PROCESSING": ("PROCESSING…", "#b45309", "#fef3c7", "●  WORKING"),
-        "SPEAKING": ("SPEAKING…", "#1d4ed8", "#dbeafe", "●  SPEAKING"),
-        "MUTED": ("MICROPHONE MUTED", "#be123c", "#ffe4e6", "●  MUTED"),
-        "SLEEPING": ("SLEEPING — SAY THE WAKE WORD", "#475569", "#e2e8f0", "●  SLEEPING"),
+        "LISTENING": ("LISTENING…", "●  ONLINE"),
+        "THINKING": ("THINKING…", "●  THINKING"),
+        "PROCESSING": ("PROCESSING…", "●  WORKING"),
+        "SPEAKING": ("SPEAKING…", "●  SPEAKING"),
+        "MUTED": ("MICROPHONE MUTED", "●  MUTED"),
+        "SLEEPING": ("SLEEPING — SAY THE WAKE WORD", "●  SLEEPING"),
     }
 
     def _apply_state(self, state: str):
         self.hud.state    = state
         self.hud.speaking = (state == "SPEAKING")
-        sub, fg, bg, pill = self._STATE_TEXT.get(
-            state, (f"{state.title()}…".upper(), "#0f8a43", "#dcfce7", "●  ONLINE"))
+        sub, pill = self._STATE_TEXT.get(state, (f"{state.title()}…".upper(), "●  ONLINE"))
+        fg, bg = C.STATES.get(state, C.STATES["LISTENING"])
         if hasattr(self, "_center_state_lbl"):
             self._center_state_lbl.setText(sub)
         if hasattr(self, "_online_pill"):
             self._online_pill.setText(pill)
             self._online_pill.setStyleSheet(
-                f"color: {fg}; background: {bg}; border-radius: 15px; padding: 6px 16px;")
+                f"color: {fg}; background: {bg}; border: 1px solid {fg}66; border-radius: 15px; padding: 6px 16px;")
 
     def _check_config(self) -> bool:
         if not API_FILE.exists(): return False

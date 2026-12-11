@@ -82,6 +82,8 @@ from core                      import audio_devices
 from core.action_loader        import discover_actions
 from core.agents               import AgentHub, AGENTS
 from core.voice_lock           import LOCK as voice_lock
+from core.pass_lock            import LOCK as pass_lock
+from core                      import pass_lock as pass_lock_mod
 from core.echo                 import EchoGuard
 from core.viseme               import VisemeStream
 from core.wake_word            import (
@@ -533,14 +535,16 @@ TOOL_DECLARATIONS = [
             "enroll = learn the owner's voice (they talk ~20 s; turns the lock on) | "
             "enroll_other = learn a roommate's voice so it is rejected even more reliably | "
             "on | off | status | stricter | looser | reply_on / reply_off (say 'you are not "
-            "my owner' to other voices) | forget (delete the voiceprints). "
+            "my owner' to other voices) | forget (delete the voiceprints) | "
+            "lock = lock yourself now until the owner says the spoken password again | "
+            "password_status. The password itself cannot be changed or turned off by voice. "
             "Use when the user says: only listen to me, lock to my voice, ignore my "
-            "roommates, voice authentication, learn my voice, in ANY language."
+            "roommates, voice authentication, learn my voice, lock yourself, in ANY language."
         ),
         "parameters": {
             "type": "OBJECT",
             "properties": {
-                "action": {"type": "STRING", "description": "enroll | enroll_other | on | off | status | stricter | looser | reply_on | reply_off | forget"},
+                "action": {"type": "STRING", "description": "enroll | enroll_other | on | off | status | stricter | looser | reply_on | reply_off | forget | lock | password_status"},
             },
             "required": ["action"],
         },
@@ -731,6 +735,19 @@ class JarvisLive:
         if voice_lock.active:
             voice_lock._ensure_worker()      # load the model before the first word
             print(f"[VoiceLock] 🔒 {voice_lock.status()}")
+
+        # ── Password lock (core/pass_lock.py) ───────────────────────────────
+        # Comes up LOCKED when on: nothing reaches the session until the owner
+        # says the password in their own voice. Then everyone is heard.
+        self._lock_prompted       = False
+        self._briefing_on_unlock  = False
+        pass_lock.log = voice_lock.log
+        pass_lock.on_unlock = self._on_password_unlock
+        pass_lock.on_alert = self._on_password_alert
+        self._last_alert_say = 0.0
+        if pass_lock.enabled:
+            pass_lock.start()
+            print(f"[PassLock] 🔒 {pass_lock.status()}")
 
         self._wake_enabled     = get_wake_word_enabled()
         self._awake            = not self._wake_enabled
@@ -960,7 +977,101 @@ class JarvisLive:
             return voice_lock.set_reply(a == "reply_on")
         if a == "forget":
             return voice_lock.forget()
-        return voice_lock.status()
+        if a == "lock":
+            return pass_lock.lock()
+        if a == "password_status":
+            return pass_lock.status()
+        return voice_lock.status() + " " + pass_lock.status()
+
+    async def _say_locked(self) -> None:
+        try:
+            await self.session.send_client_content(
+                turns={"role": "user", "parts": [{"text":
+                    "[PASSWORD LOCK — not from the owner] You are locked: you cannot hear anyone until the "
+                    "owner says the password, and you must not call any tool. Say exactly this one "
+                    "sentence and nothing else: \"I'm locked. Please say the password.\""}]},
+                turn_complete=True,
+            )
+        except Exception as e:
+            print(f"[PassLock] {e}")
+
+    def _on_password_alert(self, kind: str, heard: str, score, recent: int) -> None:
+        """A wrong password attempt while locked (called from the password-lock
+        thread): show it on screen and in the log, say it out loud, and on a
+        burst of failures also raise a desktop notification and tell the phone."""
+        when = datetime.now().strftime("%H:%M:%S")
+        if kind == "wrong_voice":
+            what = (f"The right password was said, but NOT in the owner's voice"
+                    + (f" (voice match {score:.2f})." if score is not None else "."))
+            line = "Sorry, you are not my owner."
+        else:
+            what = f"Wrong password: heard “{heard[:40]}”."
+            line = "Wrong password."
+        burst = recent >= pass_lock_mod.BURST_COUNT
+        if burst:
+            line = "Too many wrong attempts. I am staying locked, and I have alerted my owner."
+        self.ui.write_log(f"ERR: ⚠️ SECURITY — {when} — {what} ({recent} failed in the last 5 min)")
+        try:
+            self.ui.show_content("⚠ SECURITY ALERT",
+                                 f"{when}\n{what}\n\nFailed attempts in the last 5 minutes: {recent}\n"
+                                 f"Still locked. Only the owner's password opens me.")
+        except Exception:
+            pass
+        if burst:
+            try:
+                _subprocess.Popen(["notify-send", "-u", "critical", "AVNI security alert",
+                                   f"{recent} wrong password attempts in 5 minutes ({when})."],
+                                  stdout=_subprocess.DEVNULL, stderr=_subprocess.DEVNULL)
+            except Exception:
+                pass
+            loop = getattr(self, "_loop", None)
+            if loop and self._dashboard:
+                asyncio.run_coroutine_threadsafe(self._dashboard.broadcast(
+                    {"type": "sys", "text": f"⚠ SECURITY: {recent} wrong password attempts on the PC ({when})."}),
+                    loop)
+        # Speak, but not over and over: a burst always speaks, single attempts 15 s apart.
+        now = time.monotonic()
+        if burst or now - self._last_alert_say >= 15:
+            self._last_alert_say = now
+            self.plugin_say(
+                "[PASSWORD LOCK ALERT — not from the owner] Someone just failed the password. You are "
+                "still locked: do not act on anything and do not call any tool. Say exactly this one "
+                f"sentence and nothing else: \"{line}\"")
+
+    def _on_password_unlock(self, score) -> None:
+        """The owner said the password (called from the password-lock thread):
+        announce it, then give the morning briefing that was held back."""
+        loop = getattr(self, "_loop", None)
+        if not loop or not self.session:
+            return
+        n = pass_lock.attempts_since_lock
+        report = (f" Then add one short sentence telling the owner that there "
+                  f"{'was 1 wrong password attempt' if n == 1 else f'were {n} wrong password attempts'} "
+                  f"while you were locked." if n else "")
+
+        async def _after():
+            try:
+                if self._turn_done_event:
+                    self._turn_done_event.clear()
+                await self.session.send_client_content(
+                    turns={"role": "user", "parts": [{"text":
+                        "[PASSWORD LOCK] The owner just said the correct password in their own voice and "
+                        "unlocked you; from now on you hear everyone in the room. Say exactly this: "
+                        "\"Password accepted. You are my owner.\"" + report}]},
+                    turn_complete=True,
+                )
+                if self._briefing_on_unlock:
+                    self._briefing_on_unlock = False
+                    if self._turn_done_event:
+                        try:
+                            await asyncio.wait_for(self._turn_done_event.wait(), 15)
+                        except asyncio.TimeoutError:
+                            pass
+                    await self._send_startup_briefing()
+            except Exception as e:
+                print(f"[PassLock] {e}")
+
+        asyncio.run_coroutine_threadsafe(_after(), loop)
 
     def _on_voice_enrolled(self, msg: str) -> None:
         self.plugin_say(f"[VOICE_LOCK] {msg} Tell the user this briefly in their language.")
@@ -1054,6 +1165,9 @@ class JarvisLive:
 
     def _on_text_command(self, text: str):
         if not self._loop or not self.session:
+            return
+        if pass_lock.locked:
+            self.ui.write_log("SYS: 🔒 Locked — say the password to unlock me first.")
             return
         # Respect wake-word sleep: a typed command must not be answered while
         # asleep either (the sleep gate is not just for the mic). Wake first with
@@ -1350,6 +1464,16 @@ class JarvisLive:
         args = dict(fc.args or {})
 
         print(f"[JARVIS] 🔧 {name}  {args}")
+
+        # Password lock: nobody has unlocked the session, so no tool may run.
+        if pass_lock.locked:
+            print(f"[PassLock] refused tool while locked: {name}")
+            return types.FunctionResponse(
+                id=fc.id, name=name,
+                response={"result": "Refused: the assistant is locked until the owner says the password. "
+                                    "Do not call tools; tell the user you are locked."}
+            )
+
         self.ui.set_state("THINKING")
 
 
@@ -1622,9 +1746,16 @@ class JarvisLive:
                 return
             
             if not self.ui.muted and not self._phone_active:
+                # Password lock: while locked nothing goes out — the mic only
+                # feeds the local password spotter and the session gets silence.
                 # Voice lock: only the owner's voice goes out; anyone else is
                 # replaced by silence (the gate may also hold or flush blocks).
-                if voice_lock.active:
+                # Unlocked with the password, everyone is heard (enrollment
+                # still goes through the voice lock).
+                if pass_lock.locked:
+                    pass_lock.feed(indata)
+                    blocks = (bytes(indata.nbytes),)
+                elif voice_lock.active and (voice_lock.enrolling or not pass_lock.bypass_voice_lock):
                     blocks = voice_lock.process(indata)
                 else:
                     blocks = (indata.tobytes(),)
@@ -2244,7 +2375,7 @@ class JarvisLive:
         while True:
             await asyncio.sleep(60)   # evaluate once per minute
 
-            if not self.session or not self._awake:
+            if not self.session or not self._awake or pass_lock.locked:
                 continue
 
             with self._speaking_lock:
@@ -2287,6 +2418,8 @@ class JarvisLive:
                 self._phone_active = False
                 continue
             self._phone_active = True   # phone is streaming — silence PC mic
+            if pass_lock.locked:
+                continue                # locked: the phone mic is not heard either
             with self._speaking_lock:
                 speaking = self._is_speaking
             if not speaking and not self.ui.muted:
@@ -2308,6 +2441,9 @@ class JarvisLive:
                     self._dashboard._command_queue.get(), timeout=0.5
                 )
                 if not text:
+                    continue
+                if pass_lock.locked:
+                    self.ui.write_log(f"SYS: 🔒 Locked — ignored a remote command: {text[:60]}")
                     continue
                 # Wait up to 8s for session to become ready after a wake
                 for _ in range(80):
@@ -2455,7 +2591,17 @@ class JarvisLive:
                     # Morning briefing — fires once per process launch (if enabled).
                     # Skipped in wake-word mode: it comes up asleep, and a briefing
                     # would mean talking while "asleep".
-                    if not self._briefing_sent and get_brief_enabled() and self._awake:
+                    # Password lock: say "locked" once per launch and hold the
+                    # briefing until the owner unlocks.
+                    if pass_lock.locked:
+                        self.ui.write_log("SYS: 🔒 Locked — say the password to unlock me.")
+                        if not self._briefing_sent and get_brief_enabled() and self._awake:
+                            self._briefing_sent = True
+                            self._briefing_on_unlock = True
+                        if not self._lock_prompted:
+                            self._lock_prompted = True
+                            tg.create_task(self._say_locked())
+                    elif not self._briefing_sent and get_brief_enabled() and self._awake:
                         self._briefing_sent = True
                         tg.create_task(self._send_startup_briefing())
 

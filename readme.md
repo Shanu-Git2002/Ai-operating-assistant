@@ -19,10 +19,28 @@ Built on the Gemini Live API for native, low-latency voice. Works on Linux, Wind
 | 📱 | **Mobile remote** | Control it from your phone: commands, voice, live PC status, start/cancel agent tasks, stop projects. |
 | 🔒 | **Voice lock** | Speaker verification — only the enrolled owner's voice reaches the assistant; anyone else hears *"Sorry, you are not my owner."* |
 | 🎨 | **Glass HUD** | Animated 3D avatar, live system cards, agent status, activity timeline, news, quick actions. |
+| 🧭 | **Work briefing** | Ask *"what needs my attention at work?"* — reads your local [Work Assistant](https://github.com/Shanu-Git2002) (Gmail/Slack/Jira/GitHub items with priorities), your missed items and weekly review, by voice. Optional: works only if you run it, degrades gracefully if not. |
 
 ---
 
-## ⚡ Quick Start
+## ⚡ Install in one line
+
+**Linux / macOS** — paste this in a terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.sh | bash
+```
+
+**Windows** — paste this in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/Shanu-Git2002/Ai-operating-assistant/main/install.ps1 | iex
+```
+
+The installer checks Python (3.11–3.13), fetches the code, sets everything up in an isolated environment, and gives you a launcher: type **`assistant`** on Linux/macOS, or click **AI Operating Assistant** in the Start Menu on Windows.
+
+<details>
+<summary>Prefer to do it manually?</summary>
 
 ```bash
 git clone https://github.com/Shanu-Git2002/Ai-operating-assistant.git
@@ -30,12 +48,15 @@ cd Ai-operating-assistant
 python setup.py        # installs the dependencies for your OS
 python main.py
 ```
+</details>
 
 On first launch the setup screen asks for your **Gemini API key** (free from Google AI Studio). Everything else is optional and can be switched on from inside the app (⚙ / 🎛).
 
 **Voice lock:** say *"enroll my voice"* and talk for ~20 seconds. It switches on automatically. *"Voice lock stricter / looser / off"* to adjust.
 
 **Phone remote:** ⚙ → **Remote Control**, then scan the QR code with your phone.
+
+> 🌍 **Control it from anywhere** (not just home Wi-Fi): install [Tailscale](https://tailscale.com) — free — on both the laptop and the phone, sign both into the same account, and keep the phone's Tailscale VPN on. The QR code then automatically uses your stable Tailscale address, so the same pairing works from any network. Keep the laptop on (plugged in, lid open) while you're away.
 
 ---
 
@@ -46,6 +67,7 @@ On first launch the setup screen asks for your **Gemini API key** (free from Goo
 - "Compare the top 3 phones under 30,000 and tell me which to buy"
 - "What's using my RAM?" · "Run git status in my project"
 - "Give me today's briefing" · "Latest AI news"
+- "What needs my attention at work?" · "What did I miss this week?"
 - "What did we talk about last time?"
 
 ---

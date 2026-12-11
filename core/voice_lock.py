@@ -203,6 +203,10 @@ class VoiceLock:
         """True when audio must go through process()."""
         return self._enrolling or (self.cfg["enabled"] and self.enrolled)
 
+    @property
+    def enrolling(self) -> bool:
+        return self._enrolling
+
     def status(self) -> str:
         if not is_installed():
             return "Voice lock is not installed yet."
@@ -481,6 +485,19 @@ class VoiceLock:
         e = self._embedder.embed(pcm_f32)
         other = float(np.max(self._others @ e)) if self._others is not None and len(self._others) else -1.0
         return float(self._voiceprint @ e), other
+
+    def embed_clip(self, pcm_f32: np.ndarray) -> np.ndarray:
+        """Speaker embedding for callers outside the gate (core/pass_lock.py):
+        loads the speaker model on first use instead of waiting for the worker."""
+        if self._embedder is None:
+            self._embedder = _Embedder()
+        return self._embedder.embed(pcm_f32)
+
+    def score_clip(self, pcm_f32: np.ndarray) -> tuple[float, float]:
+        """scores() for callers outside the gate; see embed_clip()."""
+        if self._embedder is None:
+            self._embedder = _Embedder()
+        return self.scores(pcm_f32)
 
     def _centroid(self, pcm: np.ndarray) -> tuple[np.ndarray, list[np.ndarray]]:
         win, hop = 3 * SAMPLE_RATE, int(1.5 * SAMPLE_RATE)
