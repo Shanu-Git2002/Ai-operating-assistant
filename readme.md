@@ -5,6 +5,10 @@ A real-time voice assistant that can hear, see, speak and **operate your compute
 
 Built on the Gemini Live API for native, low-latency voice. Works on Linux, Windows and macOS.
 
+![The assistant's console — every module wired to the core, live](docs/assets/avni-dashboard.gif)
+
+▶ **[Try the interactive console in your browser](https://shanu-git2002.github.io/Ai-operating-assistant/avni/index.html)** · **[Project website](https://shanu-git2002.github.io/Ai-operating-assistant/)**
+
 ---
 
 ## ✨ Features
