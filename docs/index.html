@@ -666,7 +666,12 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
     if (ac) stop(); else start();
   });
   start();   // plays right away when the browser allows it
-  const arm = () => { if (!ac) start(); };
+  // first gesture anywhere starts it — except on the button, whose own
+  // click handler decides, so its toggle never inverts
+  const arm = e => {
+    if (ac || (e.target && e.target.closest && e.target.closest("#scorebtn"))) return;
+    start();
+  };
   ["pointerdown", "keydown", "touchstart"].forEach(ev =>
     addEventListener(ev, arm, { once: true, passive: true }));
 })();
