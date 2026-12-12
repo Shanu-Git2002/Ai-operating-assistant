@@ -540,6 +540,48 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
 }), { threshold: .12 });
 document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+/* Startup chime: a soft sci-fi arpeggio, generated with the Web Audio API.
+   Browsers allow sound without a gesture only sometimes; if blocked, it
+   plays on the first click / tap / key instead. */
+(() => {
+  let played = false;
+  function chime(){
+    if (played) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ac = new AC();
+    if (ac.state === "suspended"){ ac.close(); return; }  // autoplay blocked — wait for a gesture
+    played = true;
+    const t = ac.currentTime + 0.05;
+    const master = ac.createGain();
+    master.gain.value = 0.22;
+    master.connect(ac.destination);
+    // low breathing pad under the notes
+    const pad = ac.createOscillator(), pg = ac.createGain();
+    pad.type = "triangle"; pad.frequency.value = 98;
+    pg.gain.setValueAtTime(0.0001, t);
+    pg.gain.linearRampToValueAtTime(0.22, t + 0.5);
+    pg.gain.exponentialRampToValueAtTime(0.001, t + 2.8);
+    pad.connect(pg); pg.connect(master);
+    pad.start(t); pad.stop(t + 2.9);
+    // rising arpeggio: G4 C5 E5 G5 C6, each note shimmering out
+    [[0, 392], [.15, 523.25], [.3, 659.25], [.45, 783.99], [.65, 1046.5]]
+      .forEach(([dt, f]) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t + dt);
+        g.gain.linearRampToValueAtTime(0.5, t + dt + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dt + 1.5);
+        o.connect(g); g.connect(master);
+        o.start(t + dt); o.stop(t + dt + 1.6);
+      });
+    setTimeout(() => ac.close(), 3600);
+  }
+  chime();   // plays right away when the browser allows it
+  ["pointerdown", "keydown", "touchstart"].forEach(ev =>
+    addEventListener(ev, chime, { once: true, passive: true }));
+})();
 </script>
 </body>
 </html>
