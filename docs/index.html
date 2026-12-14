@@ -227,14 +227,9 @@
   /* white spotlight: a soft light that follows the cursor over the page */
   #spot{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;
     transition:opacity .5s ease;mix-blend-mode:screen;
-    background:radial-gradient(560px circle at var(--sx,50%) var(--sy,30%),
-      rgba(255,255,255,.085), rgba(255,255,255,.028) 42%, transparent 68%)}
+    background:radial-gradient(820px circle at var(--sx,50%) var(--sy,30%),
+      rgba(255,255,255,.17), rgba(255,255,255,.055) 45%, transparent 70%)}
   @media (hover:none){#spot{display:none}}
-  /* stage light: a white beam falling from above onto the Meet text */
-  #meet{position:relative}
-  #meet::before{content:"";position:absolute;left:50%;top:-40px;width:min(900px,96vw);height:420px;
-    transform:translateX(-50%);pointer-events:none;
-    background:radial-gradient(55% 65% at 50% 0%,rgba(255,255,255,.2),rgba(255,255,255,.06) 55%,transparent 75%)}
 </style>
 </head>
 <body>
