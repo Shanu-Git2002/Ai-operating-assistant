@@ -230,6 +230,9 @@
     background:radial-gradient(820px circle at var(--sx,50%) var(--sy,30%),
       rgba(255,255,255,.32), rgba(255,255,255,.1) 45%, transparent 70%)}
   @media (hover:none){#spot{display:none}}
+  /* cyan halo behind the console, faded in by the scroll scrub */
+  .core-glow{position:absolute;inset:40px 30px;border-radius:2rem;background:#5fd0e0;
+    filter:blur(80px);opacity:0;pointer-events:none;z-index:-1}
 </style>
 </head>
 <body>
@@ -588,7 +591,15 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
   const add = (el, kind) => { items.push({ el, kind }); el.style.willChange = "transform,opacity"; };
 
   const core = document.querySelector(".corewrap");
-  if (core){ core.classList.remove("rv"); add(core, "core"); }
+  let coreGlow = null;
+  if (core){
+    core.classList.remove("rv");
+    core.style.position = "relative";
+    coreGlow = document.createElement("div");
+    coreGlow.className = "core-glow";
+    core.prepend(coreGlow);
+    add(core, "core");
+  }
   document.querySelectorAll(".feat-alt .ftxt").forEach(e => add(e, "rise"));
   document.querySelectorAll(".sect-sub, .mockcard").forEach(e => add(e, "rise"));
   document.querySelectorAll(".feat-alt .fimg").forEach(e => add(e, "par"));
@@ -603,12 +614,12 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
       const r = el.getBoundingClientRect();
       if (r.bottom < -120 || r.top > H + 120) continue;
       if (kind === "core"){
-        // light and simple: the whole console rises and fades in as one,
-        // no 3D tilt — finished well before it reaches mid-screen
+        // light and simple: the whole console rises as one (no fade, no
+        // tilt) while a cyan halo swells behind it — entry 10% → cover 50%
         const p = clamp((H - r.top) / (H * 0.5), 0, 1);
         el.style.transform =
-          `translateY(${((1 - p) * 44).toFixed(1)}px) scale(${(0.955 + 0.045 * p).toFixed(3)})`;
-        el.style.opacity = (0.35 + 0.65 * p).toFixed(3);
+          `translateY(${((1 - p) * 40).toFixed(1)}px) scale(${(0.9 + 0.1 * p).toFixed(3)})`;
+        if (coreGlow) coreGlow.style.opacity = (p * 0.22).toFixed(3);
       } else if (kind === "rise"){
         const p = clamp((H * 0.96 - r.top) / (H * 0.42), 0, 1);
         el.style.transform = `translateY(${((1 - p) * 46).toFixed(1)}px)`;
