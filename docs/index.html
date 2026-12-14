@@ -642,7 +642,7 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
   const spot = document.createElement("div");
   spot.id = "spot";
   document.body.appendChild(spot);
-  let raf = 0, mx = innerWidth / 2, my = innerHeight * 0.3;
+  let raf = 0, hideT = 0, mx = innerWidth / 2, my = innerHeight * 0.3;
   function paint(){
     raf = 0;
     spot.style.setProperty("--sx", mx + "px");
@@ -651,7 +651,14 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
   addEventListener("mousemove", e => {
     mx = e.clientX; my = e.clientY;
     spot.style.opacity = "1";
+    clearTimeout(hideT);                       // only while the mouse moves:
+    hideT = setTimeout(() => { spot.style.opacity = "0"; }, 1500);
     if (!raf) raf = requestAnimationFrame(paint);
+  }, { passive: true });
+  // scrolling is not pointing — the light leaves at once
+  addEventListener("scroll", () => {
+    clearTimeout(hideT);
+    spot.style.opacity = "0";
   }, { passive: true });
   addEventListener("mouseleave", () => { spot.style.opacity = "0"; });
 })();
