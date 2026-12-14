@@ -603,11 +603,12 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
       const r = el.getBoundingClientRect();
       if (r.bottom < -120 || r.top > H + 120) continue;
       if (kind === "core"){
-        const p = clamp((H - r.top) / (H * 0.62), 0, 1);
+        // light and simple: the whole console rises and fades in as one,
+        // no 3D tilt — finished well before it reaches mid-screen
+        const p = clamp((H - r.top) / (H * 0.5), 0, 1);
         el.style.transform =
-          `perspective(1200px) translateY(${((1 - p) * 85).toFixed(1)}px) ` +
-          `scale(${(0.84 + 0.16 * p).toFixed(3)}) rotateX(${((1 - p) * 13).toFixed(1)}deg)`;
-        el.style.opacity = (0.15 + 0.85 * p).toFixed(3);
+          `translateY(${((1 - p) * 44).toFixed(1)}px) scale(${(0.955 + 0.045 * p).toFixed(3)})`;
+        el.style.opacity = (0.35 + 0.65 * p).toFixed(3);
       } else if (kind === "rise"){
         const p = clamp((H * 0.96 - r.top) / (H * 0.42), 0, 1);
         el.style.transform = `translateY(${((1 - p) * 46).toFixed(1)}px)`;
