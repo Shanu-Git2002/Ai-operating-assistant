@@ -572,6 +572,51 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
   addEventListener("resize", fit);
 })();
 
+/* Stonic-style scroll scrubbing: elements move WITH the scroll, not just
+   once. The console rises out of the page in 3D as it enters; feature text
+   slides up in step with the scroll; feature images drift (parallax). */
+(() => {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const items = [];
+  const add = (el, kind) => { items.push({ el, kind }); el.style.willChange = "transform,opacity"; };
+
+  const core = document.querySelector(".corewrap");
+  if (core){ core.classList.remove("rv"); add(core, "core"); }
+  document.querySelectorAll(".feat-alt .ftxt").forEach(e => add(e, "rise"));
+  document.querySelectorAll(".sect-sub, .mockcard").forEach(e => add(e, "rise"));
+  document.querySelectorAll(".feat-alt .fimg").forEach(e => add(e, "par"));
+
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  let ticking = false;
+
+  function frame(){
+    ticking = false;
+    const H = innerHeight;
+    for (const { el, kind } of items){
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -120 || r.top > H + 120) continue;
+      if (kind === "core"){
+        const p = clamp((H - r.top) / (H * 0.62), 0, 1);
+        el.style.transform =
+          `perspective(1200px) translateY(${((1 - p) * 85).toFixed(1)}px) ` +
+          `scale(${(0.84 + 0.16 * p).toFixed(3)}) rotateX(${((1 - p) * 13).toFixed(1)}deg)`;
+        el.style.opacity = (0.15 + 0.85 * p).toFixed(3);
+      } else if (kind === "rise"){
+        const p = clamp((H * 0.96 - r.top) / (H * 0.42), 0, 1);
+        el.style.transform = `translateY(${((1 - p) * 46).toFixed(1)}px)`;
+        el.style.opacity = p.toFixed(3);
+      } else {  // par — slow counter-drift while crossing the viewport
+        const c = (r.top + r.height / 2 - H / 2) / H;
+        el.style.transform = `translateY(${(-c * 36).toFixed(1)}px)`;
+      }
+    }
+  }
+  const kick = () => { if (!ticking){ ticking = true; requestAnimationFrame(frame); } };
+  addEventListener("scroll", kick, { passive: true });
+  addEventListener("resize", kick, { passive: true });
+  frame();
+})();
+
 </script>
 </body>
 </html>
