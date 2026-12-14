@@ -105,6 +105,13 @@
   .corewrap iframe{width:100%;min-width:1100px;height:780px;border:1px solid var(--line);border-radius:18px;display:block;
     background:#06121a;box-shadow:0 40px 110px rgba(0,0,0,.6),0 0 60px rgba(56,214,240,.06)}
   @media(max-width:980px){.corewrap iframe{height:640px}}
+  /* Phones: the console scales down to fit instead of cropping sideways */
+  .corewrap.fit{overflow:hidden}
+  .corewrap.fit iframe{width:1100px;min-width:1100px;height:780px;transform-origin:0 0}
+  @media(max-width:760px){
+    section{padding:64px 0}
+    header{padding:100px 0 60px}
+  }
 
   /* ── sections ── */
   section{padding:96px 0;position:relative}
@@ -540,6 +547,28 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
 }), { threshold: .12 });
 document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+/* Fit the AVNI console on narrow screens: scale the 1100px-wide frame down
+   to the wrapper's width instead of cropping it sideways. */
+(() => {
+  const wrap = document.querySelector(".corewrap");
+  const ifr  = wrap && wrap.querySelector("iframe");
+  if (!ifr) return;
+  function fit(){
+    const w = wrap.clientWidth - 28;   // minus the wrapper's side padding
+    if (w >= 1100){
+      wrap.classList.remove("fit");
+      ifr.style.transform = ""; wrap.style.height = "";
+      return;
+    }
+    const s = w / 1100;
+    wrap.classList.add("fit");
+    ifr.style.transform = `scale(${s})`;
+    wrap.style.height = (780 * s) + "px";
+  }
+  fit();
+  addEventListener("resize", fit);
+})();
 
 </script>
 </body>
