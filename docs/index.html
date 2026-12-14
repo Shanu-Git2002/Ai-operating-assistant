@@ -223,6 +223,18 @@
   /* reveal on scroll */
   .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
   .rv.in{opacity:1;transform:none}
+
+  /* white spotlight: a soft light that follows the cursor over the page */
+  #spot{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;
+    transition:opacity .5s ease;mix-blend-mode:screen;
+    background:radial-gradient(560px circle at var(--sx,50%) var(--sy,30%),
+      rgba(255,255,255,.085), rgba(255,255,255,.028) 42%, transparent 68%)}
+  @media (hover:none){#spot{display:none}}
+  /* stage light: a white beam falling from above onto the Meet text */
+  #meet{position:relative}
+  #meet::before{content:"";position:absolute;left:50%;top:-40px;width:min(900px,96vw);height:420px;
+    transform:translateX(-50%);pointer-events:none;
+    background:radial-gradient(55% 65% at 50% 0%,rgba(255,255,255,.2),rgba(255,255,255,.06) 55%,transparent 75%)}
 </style>
 </head>
 <body>
@@ -615,6 +627,26 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
   addEventListener("scroll", kick, { passive: true });
   addEventListener("resize", kick, { passive: true });
   frame();
+})();
+
+/* White spotlight that follows the cursor (desktop only). */
+(() => {
+  if (matchMedia("(hover:none)").matches) return;
+  const spot = document.createElement("div");
+  spot.id = "spot";
+  document.body.appendChild(spot);
+  let raf = 0, mx = innerWidth / 2, my = innerHeight * 0.3;
+  function paint(){
+    raf = 0;
+    spot.style.setProperty("--sx", mx + "px");
+    spot.style.setProperty("--sy", my + "px");
+  }
+  addEventListener("mousemove", e => {
+    mx = e.clientX; my = e.clientY;
+    spot.style.opacity = "1";
+    if (!raf) raf = requestAnimationFrame(paint);
+  }, { passive: true });
+  addEventListener("mouseleave", () => { spot.style.opacity = "0"; });
 })();
 
 </script>
